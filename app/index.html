@@ -233,6 +233,7 @@
   .av-it button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:700;background:var(--grad);color:#fff;cursor:pointer;white-space:nowrap}
   .av-more{text-align:center;font-size:12.5px;color:var(--b2);padding:6px;cursor:pointer;font-weight:600}
   body.func .so-dono{display:none !important}
+  .so-func{display:none !important}body.func .so-func{display:block !important}
   .resp-pill{border-radius:20px;padding:2px 8px;font-weight:700;font-size:10.5px}.resp-pill.tecnico{background:rgba(155,107,255,.16);color:#b394ff}.resp-pill.func{background:rgba(23,207,134,.12);color:var(--ok)}
   .due-pill{background:rgba(19,209,230,.12);color:var(--b2);border-radius:20px;padding:2px 8px;font-weight:700}.due-pill.hoje{background:rgba(255,171,46,.16);color:var(--warn)}
   .os-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.os-tools .search{flex:1;min-width:220px;margin:0}
@@ -525,6 +526,7 @@
     <div class="wrap">
       <div class="view on" id="viewOs">
         <div class="hero so-dono" id="hero"></div>
+        <div class="hero green so-func" id="heroFunc"></div>
         <div class="stats" id="stats"></div>
         <div id="avisos"></div>
         <div class="os-tools"><div class="search"><span class="si" id="si1"></span><input id="searchInput" placeholder="Buscar cliente, telefone, aparelho, IMEI…" oninput="render()"></div>
@@ -658,6 +660,10 @@
       <div class="field"><label>WhatsApp do técnico (dono), para receber os serviços</label><input id="c_fonetec" type="tel" placeholder="(74) 9 9999-9999"></div>
       <div class="field"><label>Nova senha do dono (4 a 8 números)</label><input id="c_pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
       <div class="btn-row" style="margin:-4px 0 6px"><button type="button" class="btn btn-ghost" onclick="salvarPinDono()">Salvar senha</button><button type="button" class="btn btn-ghost" id="rmPinBtn" onclick="removerPinDono()">Remover senha</button></div>
+
+      <div class="sec-title">Comissão do funcionário</div>
+      <div class="hint" style="margin-top:0">Paga sobre a mão de obra (valor do serviço menos o custo das peças), só nos serviços que o funcionário faz.</div>
+      <div class="field"><label>Comissão (% da mão de obra)</label><input id="c_comissao" type="number" inputmode="numeric" min="0" max="100" placeholder="0"></div>
 
       <div class="sec-title">Tabela de preços</div>
       <div class="hint" style="margin-top:0">Cadastre os preços que mais usa. Na ordem, toque em "Buscar na tabela de preços" e o valor, o serviço e a garantia são preenchidos.</div>
@@ -934,7 +940,11 @@ function renderHero(){const D=86400000,days=[];
     <div class="mini">${days.map((d,i)=>`<div class="bar ${i===6?'today':''}" style="height:${Math.max(7,d.tot/max*100)}%"></div>`).join("")}</div>
     <div class="days">${days.map(d=>`<span>${d.lbl}</span>`).join("")}</div>
     <div class="split"><div><div class="lbl2">Ticket médio</div><div class="v2">${brl(ticket)}</div></div>
-      <div><div class="lbl2">Entregues no mês</div><div class="v2">${cnt}</div></div></div>`}
+      <div><div class="lbl2">Entregues no mês</div><div class="v2">${cnt}</div></div></div>`;
+  const comMes=entMes.reduce((a,o)=>a+comissaoOS(o),0),meusEnt=entMes.filter(o=>o.resp==="func").length,hf=$("heroFunc");
+  if(hf)hf.innerHTML=`<div class="shine"></div><div class="lbl">${ic("wrench")} Sua comissão no mês</div><div class="big">${brl(comMes)}</div>
+    <div class="split"><div><div class="lbl2">Serviços seus entregues</div><div class="v2">${meusEnt}</div></div>
+      <div><div class="lbl2">Total do mês</div><div class="v2">${cnt} entregues</div></div></div>`}
 function renderChips(){const counts={todos:allOS.length};STATUSES.forEach(s=>counts[s.k]=allOS.filter(o=>o.status===s.k).length);
   counts.atrasadas=allOS.filter(o=>{const p=prazoInfo(o);return p&&p.atrasada}).length;
   counts.tecnico=allOS.filter(o=>o.resp==="tecnico"&&o.status!=="entregue"&&o.status!=="pronto").length;
@@ -1016,7 +1026,8 @@ function blocoPagamento(o){const pg=pagamentosOS(o),pago=pagoOS(o),falta=faltaOS
     ${falta>0?`<button class="btn btn-ok no-print" style="margin-top:10px" onclick="abrirPagamento('${o.id}')">${ic("wallet")} Registrar pagamento</button>`:""}</div>`}
 function blocoPecas(o){if(!(o.pecas&&o.pecas.length))return "";const c=custoPecasOS(o);
   return `<div class="dv-block"><h3>Peças usadas</h3>${o.pecas.map(p=>`<div class="kv"><span class="k">${p.qtd}× ${escH(p.nome)}</span><span class="v so-dono">${brl(p.custo*p.qtd)}</span></div>`).join("")}
-    <div class="kv so-dono"><span class="k">Lucro do serviço</span><span class="v ${lucroOS(o)>=0?'s-ok':'s-bad'}">${brl(lucroOS(o))}</span></div></div>`}
+    <div class="kv so-dono"><span class="k">Lucro do serviço</span><span class="v ${lucroOS(o)>=0?'s-ok':'s-bad'}">${brl(lucroOS(o))}</span></div>
+    ${comissaoOS(o)>0?`<div class="kv"><span class="k">Comissão do funcionário</span><span class="v s-ok">${brl(comissaoOS(o))}</span></div>`:""}</div>`}
 function blocoCliente(o){const outras=ordensDoCliente(o);if(!outras.length)return "";
   return `<div class="dv-block"><h3>Histórico do cliente</h3>${outras.slice(0,6).map(x=>{const w=warrantyInfo(x);
     return `<div class="kv hist-os" onclick="openDetail('${x.id}')"><span class="k">#${num3(x)} · ${escH(devOS(x))}${x.servico?" · "+escH(x.servico):""}</span><span class="v">${w?(w.valid?`<span class="ok-pill">garantia até ${fmtDate(w.end)}</span>`:"garantia vencida"):statusObj(x.status).t}</span></div>`}).join("")}</div>`}
@@ -1456,7 +1467,7 @@ function openConfig(){if(!soDono("abrir as configurações"))return;$("c_nome").
   cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false,tlogo:config.termicaLogo!==false};
   $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_margem").value=config.margemPadrao||"";$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
   garDraft=garantias().map(g=>({...g}));renderGarList();tbDraft=tabela().map(t=>({...t}));renderTbList();
-  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();pintarAcesso();$("c_fonetec").value=config.foneTecnico||"";buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();$("c_tbaud").value=String(config.termicaBaud||9600);detectarPortas(false);
+  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();pintarAcesso();$("c_fonetec").value=config.foneTecnico||"";$("c_comissao").value=config.comissaoPct||"";buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();$("c_tbaud").value=String(config.termicaBaud||9600);detectarPortas(false);
   $("logoPrev").innerHTML=logo?`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`:MARK;$("configOverlay").classList.add("open")}
 function closeConfig(){$("configOverlay").classList.remove("open");applyPrefs()}
 async function setLogo(e){const f=e.target.files[0];if(!f)return;logo=await compress(f,240);localStorage.setItem("os_logo",logo);
@@ -1467,7 +1478,7 @@ function saveConfig(){config.nome=$("c_nome").value.trim()||"Minha Assistência"
   config.msgs=config.msgs||{};config.msgs.pronto=$("c_msg_pronto").value.trim();
   config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;config.termicaBaud=parseInt($("c_tbaud").value)||9600;
   config.precos=tbDraft.map(t=>({servico:String(t.servico||"").trim(),modelo:String(t.modelo||"").trim(),valor:+t.valor||0})).filter(t=>t.servico||t.modelo);
-  config.foneTecnico=$("c_fonetec").value.trim();config.pix=$("c_pix").value.trim();config.termos=$("c_termos").value.trim();config.imprimirEntrada=$("c_impent").checked;config.diasRetirada=Math.max(1,parseInt($("c_diasret").value)||7);
+  config.foneTecnico=$("c_fonetec").value.trim();config.comissaoPct=Math.max(0,Math.min(100,parseFloat($("c_comissao").value)||0));config.pix=$("c_pix").value.trim();config.termos=$("c_termos").value.trim();config.imprimirEntrada=$("c_impent").checked;config.diasRetirada=Math.max(1,parseInt($("c_diasret").value)||7);
   config.garantias=garDraft.map(g=>({nome:String(g.nome||"").trim(),dias:Math.max(0,parseInt(g.dias)||0)})).filter(g=>g.nome);
   localStorage.setItem("os_cfg",JSON.stringify(config));applyBrand();applyPrefs();$("configOverlay").classList.remove("open");render();agendarBackup(1000);toast("Salvo ✓")}
 async function exportData(){const data={config,logo,os:await all("os"),pecas:await all("pecas"),caixa:await all("caixa")};
@@ -1524,6 +1535,7 @@ const faltaOS=o=>Math.max(0,Math.round(((+o.valor||0)-pagoOS(o))*100)/100);
 const aReceberOS=o=>(o.controlePagamento||pagoOS(o)>0)?faltaOS(o):0;
 const custoPecasOS=o=>(o.pecas||[]).reduce((a,p)=>a+(+p.custo||0)*(+p.qtd||0),0);
 const lucroOS=o=>(+o.valor||0)-custoPecasOS(o);
+const comissaoOS=o=>o.resp==="func"?Math.max(0,Math.round((+config.comissaoPct||0)/100*lucroOS(o)*100)/100):0;
 const soDig=t=>String(t||"").replace(/\D/g,"");
 
 /* ---------- Backup automático ---------- */
@@ -1681,7 +1693,7 @@ function dadosRelatorio(ref){const ini=new Date(ref.getFullYear(),ref.getMonth()
   const porServ={};entregues.forEach(o=>{const k=o.servico||"Outros";porServ[k]=porServ[k]||{n:0,v:0};porServ[k].n++;porServ[k].v+=(+o.valor||0)});
   const porForma={};mm.filter(m=>m.tipo==="in").forEach(m=>{const k=m.forma||"Não informado";porForma[k]=(porForma[k]||0)+(+m.valor||0)});
   const aReceber=allOS.filter(o=>o.status==="entregue").reduce((a,o)=>a+aReceberOS(o),0);
-  return {ini,entregues,abertas,ent,sai,fat,custo,lucro:fat-custo,ticket:entregues.length?fat/entregues.length:0,porServ,porForma,aReceber}}
+  return {ini,entregues,abertas,ent,sai,fat,custo,lucro:fat-custo,ticket:entregues.length?fat/entregues.length:0,porServ,porForma,aReceber,comissao:entregues.reduce((a,o)=>a+comissaoOS(o),0)}}
 function htmlRelatorio(ref){const d=dadosRelatorio(ref),mes=ref.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
   const linhas=(obj,fmt)=>Object.entries(obj).sort((a,b)=>(b[1].v??b[1])-(a[1].v??a[1])).map(([k,v])=>`<tr><td>${escH(k)}</td>${fmt(v)}</tr>`).join("")||`<tr><td colspan="3" style="color:#8a97a6">Sem dados no mês</td></tr>`;
   return `<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1702,7 +1714,8 @@ function htmlRelatorio(ref){const d=dadosRelatorio(ref),mes=ref.toLocaleDateStri
     <div class="c"><div class="l">A RECEBER (ENTREGUES)</div><div class="v r">${brl(d.aReceber)}</div></div>
     <div class="c"><div class="l">ORDENS ABERTAS NO MÊS</div><div class="v">${d.abertas.length}</div></div>
     <div class="c"><div class="l">APARELHOS ENTREGUES</div><div class="v">${d.entregues.length}</div></div>
-    <div class="c"><div class="l">CUSTO DAS PEÇAS</div><div class="v">${brl(d.custo)}</div></div></div>
+    <div class="c"><div class="l">CUSTO DAS PEÇAS</div><div class="v">${brl(d.custo)}</div></div>
+    <div class="c"><div class="l">COMISSÃO DO FUNCIONÁRIO</div><div class="v g">${brl(d.comissao)}</div></div></div>
     <h3>SERVIÇOS MAIS FEITOS</h3><table><thead><tr><th>SERVIÇO</th><th class="r">QTD</th><th class="r">VALOR</th></tr></thead><tbody>${linhas(d.porServ,v=>`<td class="r">${v.n}</td><td class="r">${brl(v.v)}</td>`)}</tbody></table>
     <h3>RECEBIMENTOS POR FORMA DE PAGAMENTO</h3><table><thead><tr><th>FORMA</th><th class="r" colspan="2">VALOR</th></tr></thead><tbody>${linhas(d.porForma,v=>`<td class="r" colspan="2">${brl(v)}</td>`)}</tbody></table>
     <div class="foot">${escH(config.nome||"")} • Relatório gerado em ${new Date().toLocaleString("pt-BR")}</div></div>`}
