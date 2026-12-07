@@ -234,6 +234,25 @@
   .av-more{text-align:center;font-size:12.5px;color:var(--b2);padding:6px;cursor:pointer;font-weight:600}
   body.func .so-dono{display:none !important}
   .so-func{display:none !important}body.func .so-func{display:block !important}
+  .bc-prods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .bc-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;font:inherit;color:var(--txt);cursor:pointer;transition:transform .12s,border-color .15s}
+  .bc-card:active{transform:scale(.96)}.bc-card:hover{border-color:var(--b2)}
+  .bc-card .thumb{width:100%;height:82px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;margin-bottom:8px}
+  .bc-card .thumb img{width:100%;height:100%;object-fit:cover}.bc-card .thumb .ic-svg{width:30px;height:30px;color:var(--muted)}
+  .bc-nm{font-weight:600;font-size:13px;line-height:1.25;min-height:32px}.bc-pr{color:var(--b2);font-weight:800;margin-top:4px}
+  .bc-est{font-size:10.5px;color:var(--muted);margin-top:2px}.bc-est.z{color:var(--danger)}
+  .bc-empty{color:var(--muted);text-align:center;padding:18px;font-size:13px}
+  .bc-avulso{display:flex;gap:8px;margin:12px 0;align-items:stretch}
+  .bc-avulso input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 13px;font:inherit;font-size:14px}
+  .bc-avulso input::placeholder{color:var(--faint)}.bc-avulso input#avPreco{max-width:84px;flex:none}
+  .bc-avulso .btn{width:46px;flex:none;padding:0;font-size:22px}
+  .bc-h{font-size:11px;color:var(--muted);letter-spacing:.6px;margin:16px 0 8px;text-transform:uppercase;font-weight:700}
+  .bc-it{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .bc-it-nm{flex:1;font-weight:600;font-size:13px;min-width:0}.bc-it-pr{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+  .bc-av{font-size:9px;background:var(--surface2);color:var(--muted);padding:1px 5px;border-radius:5px;margin-left:5px}
+  .bc-qt{display:flex;align-items:center;gap:9px}.bc-qt button{width:30px;height:30px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);color:var(--txt);font-size:17px;font-weight:700;cursor:pointer}
+  .bc-it-sub{font-weight:800;min-width:62px;text-align:right}
+  .bc-total{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin:14px 0 10px;color:var(--muted)}.bc-total b{font-size:22px;color:var(--b2)}
   .resp-pill{border-radius:20px;padding:2px 8px;font-weight:700;font-size:10.5px}.resp-pill.tecnico{background:rgba(155,107,255,.16);color:#b394ff}.resp-pill.func{background:rgba(23,207,134,.12);color:var(--ok)}
   .due-pill{background:rgba(19,209,230,.12);color:var(--b2);border-radius:20px;padding:2px 8px;font-weight:700}.due-pill.hoje{background:rgba(255,171,46,.16);color:var(--warn)}
   .os-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.os-tools .search{flex:1;min-width:220px;margin:0}
@@ -507,6 +526,7 @@
       <div class="side-nav">
         <button class="side-item on" id="side-os" onclick="setView('os')"><span class="sni" data-i="clipboard"></span> Ordens de serviço</button>
         <button class="side-item" id="side-estoque" onclick="setView('estoque')"><span class="sni" data-i="box"></span> Estoque</button>
+        <button class="side-item" id="side-balcao" onclick="setView('balcao')"><span class="sni" data-i="cart"></span> Venda de balcão</button>
         <button class="side-item so-dono" id="side-caixa" onclick="setView('caixa')"><span class="sni" data-i="wallet"></span> Caixa</button>
         <button class="side-item" onclick="abrirResumo()"><span class="sni" data-i="bolt"></span> Resumo do dia</button>
       </div>
@@ -539,6 +559,14 @@
         <div class="search"><span class="si" id="si2"></span><input id="pcSearch" placeholder="Buscar peça…" oninput="renderPecas()"></div>
         <div id="pcList"></div>
       </div>
+      <div class="view" id="viewBalcao">
+        <div class="search"><span class="si" id="si3"></span><input id="bcSearch" placeholder="Buscar produto no estoque…" oninput="renderBalcaoProds()"></div>
+        <div id="bcProds" class="bc-prods"></div>
+        <div class="bc-avulso"><input id="avNome" placeholder="Item fora do estoque (nome)"><input id="avPreco" type="number" inputmode="decimal" placeholder="R$"><button class="btn btn-ghost" onclick="addAvulso()">+</button></div>
+        <h3 class="bc-h">Carrinho</h3>
+        <div id="bcCart"></div>
+        <div id="bcFooter"></div>
+      </div>
       <div class="view" id="viewCaixa">
         <div class="hero green" id="cxHero"></div>
         <button class="btn btn-ghost" onclick="abrirRelatorio()" style="margin-bottom:14px">Relatório do mês</button>
@@ -551,6 +579,7 @@
     <div class="nav">
       <button id="nav-os" class="on" onclick="setView('os')"><span class="ni" data-i="clipboard"></span>Ordens</button>
       <button id="nav-estoque" onclick="setView('estoque')"><span class="ni" data-i="box"></span>Estoque</button>
+      <button id="nav-balcao" onclick="setView('balcao')"><span class="ni" data-i="cart"></span>Balcão</button>
       <button id="nav-caixa" class="so-dono" onclick="setView('caixa')"><span class="ni" data-i="wallet"></span>Caixa</button>
     </div>
   </div>
@@ -767,6 +796,7 @@
 /* ---------- Icons ---------- */
 const ICON={
  user:'<circle cx="12" cy="8" r="3.6"/><path d="M5.6 19.4a6.4 6.4 0 0 1 12.8 0"/>',
+ cart:'<path d="M5.7 6h14l-1.3 8.2a2 2 0 0 1-2 1.7H9a2 2 0 0 1-2-1.7L5.3 3.8H3"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="16.5" cy="20" r="1.3"/>',
  clipboard:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.2 4.5h5.6V7a.6.6 0 0 1-.6.6H9.8A.6.6 0 0 1 9.2 7V4.5Z"/><path d="M8.6 11.5h6.8M8.6 15h4.6"/>',
  box:'<path d="M12 3.2 4.3 7.3v9.4L12 20.8l7.7-4.1V7.3L12 3.2Z"/><path d="M4.3 7.3 12 11.4l7.7-4.1"/><path d="M12 11.4v9.4"/>',
  wallet:'<rect x="3.3" y="6.3" width="17.4" height="13.4" rx="3"/><path d="M3.3 10.3h17.4"/><circle cx="16.3" cy="14.8" r="1.25" fill="currentColor" stroke="none"/>',
@@ -910,7 +940,7 @@ function initManifest(){try{
 /* ---------- Static icons ---------- */
 function paintStatic(){
   $("cfgBtn").innerHTML=ic("gear");const _ub=$("userBtn");if(_ub)_ub.innerHTML=ic("user");$("detEditBtn").innerHTML=ic("pencil");$("pcDelBtn").innerHTML=ic("trash");
-  $("si1").innerHTML=ic("search");$("si2").innerHTML=ic("search");
+  $("si1").innerHTML=ic("search");$("si2").innerHTML=ic("search");const _si3=$("si3");if(_si3)_si3.innerHTML=ic("search");
   document.querySelectorAll(".nav .ni").forEach(el=>el.innerHTML=ic(el.dataset.i));
   document.querySelectorAll(".side .sni").forEach(el=>el.innerHTML=ic(el.dataset.i));
   $("sideCta").innerHTML=ic("plus")+" Nova ordem";
@@ -920,13 +950,45 @@ function paintStatic(){
 
 /* ---------- Views ---------- */
 function setView(v){if(v==="caixa"&&!soDono("ver o caixa"))return;view=v;vib(8);
-  ["os","estoque","caixa"].forEach(x=>{$("view"+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle("on",x===v);
-    $("nav-"+x).classList.toggle("on",x===v);if($("side-"+x))$("side-"+x).classList.toggle("on",x===v)});
-  $("hdrSub").textContent={os:"Ordens de serviço",estoque:"Estoque de peças",caixa:"Controle de caixa"}[v];
+  ["os","estoque","balcao","caixa"].forEach(x=>{const vw=$("view"+x.charAt(0).toUpperCase()+x.slice(1));if(vw)vw.classList.toggle("on",x===v);
+    const nv=$("nav-"+x);if(nv)nv.classList.toggle("on",x===v);if($("side-"+x))$("side-"+x).classList.toggle("on",x===v)});
+  $("hdrSub").textContent={os:"Ordens de serviço",estoque:"Estoque de peças",balcao:"Venda de balcão",caixa:"Controle de caixa"}[v];
   const cta={os:"Nova ordem",estoque:"Nova peça",caixa:"Lançar"}[v];
-  $("fab").innerHTML=ic("plus")+" "+cta;if($("sideCta"))$("sideCta").innerHTML=ic("plus")+" "+cta;
+  $("fab").style.display=v==="balcao"?"none":"";
+  if(cta){$("fab").innerHTML=ic("plus")+" "+cta;if($("sideCta"))$("sideCta").innerHTML=ic("plus")+" "+cta}
+  if(v==="balcao")renderBalcao();
   window.scrollTo(0,0)}
-function fabAction(){if(view==="os")openForm();else if(view==="estoque")openPc();else openMv()}
+function fabAction(){if(view==="os")openForm();else if(view==="estoque")openPc();else if(view==="caixa")openMv()}
+
+/* ---------- Venda de balcão ---------- */
+let carrinho=[],bcForma="Dinheiro";
+function renderBalcao(){renderBalcaoProds();renderCarrinho()}
+function renderBalcaoProds(){const q=($("bcSearch").value||"").toLowerCase().trim();
+  const list=pecas.filter(p=>!q||(p.nome||"").toLowerCase().includes(q)).sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));
+  $("bcProds").innerHTML=list.length?list.map(p=>`<button class="bc-card" onclick="addCarrinho('${p.id}')">
+    <div class="thumb">${p.foto?`<img src="${p.foto}">`:ic("chip")}</div>
+    <div class="bc-nm">${escH(p.nome)}</div><div class="bc-pr">${brl(p.preco)}</div>
+    <div class="bc-est ${(+p.qtd||0)<=0?'z':''}">${+p.qtd||0} em estoque</div></button>`).join(""):`<div class="bc-empty">Nenhum produto no estoque. Cadastre em Estoque.</div>`}
+function addCarrinho(id){const p=pecas.find(x=>x.id===id);if(!p)return;const it=carrinho.find(c=>c.id===id);
+  if(it)it.qtd++;else carrinho.push({id,nome:p.nome,preco:+p.preco||0,qtd:1});vib(8);toast(p.nome+" adicionado");renderCarrinho()}
+function addAvulso(){const nome=($("avNome").value||"").trim();const pr=parseFloat(($("avPreco").value||"").replace(",","."));
+  if(!nome){toast("Digite o nome do item",true);return}if(!(pr>=0)){toast("Digite o preço",true);return}
+  carrinho.push({nome,preco:pr,qtd:1,avulso:true});$("avNome").value="";$("avPreco").value="";vib(8);renderCarrinho()}
+function mudarQtd(i,d){if(!carrinho[i])return;carrinho[i].qtd+=d;if(carrinho[i].qtd<=0)carrinho.splice(i,1);vib(6);renderCarrinho()}
+function renderCarrinho(){const tot=carrinho.reduce((a,c)=>a+c.preco*c.qtd,0);
+  $("bcCart").innerHTML=carrinho.length?carrinho.map((c,i)=>`<div class="bc-it">
+    <div class="bc-it-nm">${escH(c.nome)}${c.avulso?'<span class="bc-av">avulso</span>':''}<span class="bc-it-pr">${brl(c.preco)} cada</span></div>
+    <div class="bc-qt"><button onclick="mudarQtd(${i},-1)">−</button><b>${c.qtd}</b><button onclick="mudarQtd(${i},1)">+</button></div>
+    <div class="bc-it-sub">${brl(c.preco*c.qtd)}</div></div>`).join(""):`<div class="bc-empty">Toque num produto pra adicionar.</div>`;
+  $("bcFooter").innerHTML=carrinho.length?`<div class="bc-total"><span>Total</span><b>${brl(tot)}</b></div>
+    <div class="field"><label>Forma de pagamento</label><select id="bcForma" onchange="bcForma=this.value">${FORMAS.map(f=>`<option ${f===bcForma?'selected':''}>${f}</option>`).join("")}</select></div>
+    <button class="btn" onclick="finalizarVenda()">${ic("check")} Finalizar venda — ${brl(tot)}</button>`:""}
+async function finalizarVenda(){if(!carrinho.length)return;const forma=$("bcForma")?$("bcForma").value:bcForma;bcForma=forma;
+  const tot=carrinho.reduce((a,c)=>a+c.preco*c.qtd,0);
+  for(const c of carrinho){if(c.id){const p=pecas.find(x=>x.id===c.id);if(p){p.qtd=(+p.qtd||0)-c.qtd;await put("pecas",p)}}}
+  const resumo=carrinho.map(c=>`${c.qtd}× ${c.nome}`).join(", ");
+  await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:"Venda de balcão",valor:tot,cat:"Venda",forma,obs:resumo,ts:Date.now()});
+  carrinho=[];await load();setView("balcao");toast("Venda registrada ✓ "+brl(tot));agendarBackup(1500)}
 
 /* ---------- OS render ---------- */
 function renderHero(){const D=86400000,days=[];
