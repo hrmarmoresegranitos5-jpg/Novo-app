@@ -1,5 +1,6 @@
-const { contextBridge } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('desktop', {
   version: process.versions.electron,
-  platform: process.platform
+  platform: process.platform,
+  gerarPdf: (html, filename) => ipcRenderer.invoke('gerar-pdf', { html, filename })
 });

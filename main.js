@@ -1,5 +1,28 @@
-const { app, BrowserWindow, Menu, shell, powerMonitor } = require('electron');
+const { app, BrowserWindow, Menu, shell, powerMonitor, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
+
+// Gera o PDF do orçamento usando o próprio Electron (offline, sem internet).
+ipcMain.handle('gerar-pdf', async (e, { html, filename }) => {
+  let w;
+  try {
+    w = new BrowserWindow({ show: false, webPreferences: { offscreen: false, contextIsolation: true } });
+    await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+    await new Promise(r => setTimeout(r, 350)); // deixa logo/estilos carregarem
+    const pdf = await w.webContents.printToPDF({
+      pageSize: 'A4', printBackground: true, margins: { marginType: 'none' }
+    });
+    const safe = String(filename || 'orcamento.pdf').replace(/[^\w.\-]+/g, '_');
+    const out = path.join(app.getPath('downloads'), safe);
+    fs.writeFileSync(out, pdf);
+    shell.openPath(out);
+    return { ok: true, path: out };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  } finally {
+    if (w) { try { w.destroy(); } catch (_) {} }
+  }
+});
 
 let win;
 function createWindow() {

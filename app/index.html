@@ -108,6 +108,8 @@
   .os-info{flex:1;min-width:0}
   .os-info .nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .os-info .dv{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  .os-info .svc{font-size:12.5px;color:var(--b2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;display:flex;align-items:center;gap:5px}
+  .os-info .svc .ic-svg{width:13px;height:13px;flex-shrink:0}
   .os-info .meta{font-size:11px;color:var(--faint);margin-top:7px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:500}
   .os-right{text-align:right;flex-shrink:0}
   .os-right .val{font-weight:700;font-size:15px}
@@ -362,8 +364,8 @@
     .side-brand .logo{width:42px;height:42px;border-radius:12px;box-shadow:0 6px 16px rgba(47,128,255,.4)}
     .side-brand .logo svg{width:24px;height:24px}
     .side-brand .sb-nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .side-cta{background:var(--grad);color:#fff;border-radius:14px;padding:14px;font-weight:700;font-size:15px;
-      display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 24px rgba(47,128,255,.42);margin-bottom:20px;transition:.15s}
+    .side-cta{background:var(--grad);color:#fff;border-radius:14px;padding:17px;font-weight:700;font-size:16px;
+      display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 24px rgba(47,128,255,.42);margin:10px 0 9px;transition:.15s}
     .side-cta:hover{transform:translateY(-1px)}.side-cta .ic-svg{width:18px;height:18px}
     .side-nav{display:flex;flex-direction:column;gap:5px;flex:1}
     .side-item{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:13px;color:var(--muted);font-weight:600;font-size:14.5px;transition:.12s;text-align:left}
@@ -395,12 +397,12 @@
   <div id="app">
     <aside class="side">
       <div class="side-brand"><div class="logo" id="sideLogo"></div><div class="sb-nm" id="sideName">Minha Assistência</div></div>
-      <button class="side-cta" id="sideCta" onclick="fabAction()"></button>
       <div class="side-nav">
         <button class="side-item on" id="side-os" onclick="setView('os')"><span class="sni" data-i="clipboard"></span> Ordens de serviço</button>
         <button class="side-item" id="side-estoque" onclick="setView('estoque')"><span class="sni" data-i="box"></span> Estoque</button>
         <button class="side-item" id="side-caixa" onclick="setView('caixa')"><span class="sni" data-i="wallet"></span> Caixa</button>
       </div>
+      <button class="side-cta" id="sideCta" onclick="fabAction()"></button>
       <button class="side-set" onclick="openConfig()"><span class="sni" data-i="gear"></span> Configurações</button>
     </aside>
     <div class="hdr">
@@ -704,6 +706,7 @@ function render(){renderHero();
     return `<div class="os-card" onclick="openDetail('${o.id}')" style="animation-delay:${Math.min(i*0.03,0.35)}s"><div class="accent ${o.status==="conserto"?"a-conserto":""}" style="background:${ACCENT[o.status]}"></div>
       <div class="thumb">${o.fotos&&o.fotos[0]?`<img src="${o.fotos[0]}">`:ic("phone")}</div>
       <div class="os-info"><div class="nm">${o.cliente||"Sem nome"}</div><div class="dv">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div>
+        ${o.defeito?`<div class="svc">${ic("wrench")} ${o.defeito}</div>`:""}
         <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${rel(o.criadoTs)}${o.status!=="entregue"&&daysIn(o.criadoTs)>=1?` <span class="age-pill">${daysIn(o.criadoTs)}d na loja</span>`:''}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}</div></div>
       <div class="os-right"><div class="val">${brl(o.valor)}</div><div class="badge ${s.c}">${ic(s.i)}${s.t}</div></div></div>`}).join("")}
 
@@ -760,6 +763,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
       <div class="kv"><span class="k">Nº</span><span class="v">#${String(o.num).padStart(3,'0')}</span></div>
       <div class="kv"><span class="k">Aberta em</span><span class="v">${fmtDate(o.criadoTs)}</span></div>
       ${o.status!=="entregue"?`<div class="kv"><span class="k">Na loja</span><span class="v">${daysIn(o.criadoTs)===0?"hoje":daysIn(o.criadoTs)+" dia(s)"}</span></div>`:""}
+      ${o.pin?`<div class="kv"><span class="k">Senha de retirada</span><span class="v">${o.pin}</span></div>`:""}
       <div class="kv"><span class="k">WhatsApp</span><span class="v">${o.fone||"—"}</span></div>
       ${o.imei?`<div class="kv"><span class="k">IMEI/Série</span><span class="v">${o.imei}</span></div>`:""}
       ${o.senha?`<div class="kv"><span class="k">Senha</span><span class="v">${o.senha}</span></div>`:""}
@@ -772,6 +776,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
     <div class="no-print">
       <button class="btn btn-wa" onclick="sendWhats('${o.id}')">${ic("wa")} Avisar cliente + rastreio</button>
       <button class="btn" style="margin-top:9px" onclick="gerarOrcamento('${o.id}')">${ic("receipt")} Orçamento em PDF</button>
+      <button class="btn btn-ok" style="margin-top:9px" onclick="comprovanteRetirada('${o.id}')">${ic("receipt")} Comprovante de retirada (térmica)</button>
       ${o.status==="entregue"?`<button class="btn btn-ok" style="margin-top:9px" onclick="lancarCaixa('${o.id}')" ${jaNoCaixa?'disabled style="opacity:.5;margin-top:9px"':''}>${ic("wallet")} ${jaNoCaixa?'Já lançado no caixa':'Lançar '+brl(o.valor)+' no caixa'}</button>`:""}
       <div class="btn-row"><button class="btn btn-ghost" onclick="printOS('${o.id}')">${ic("receipt")} Comprovante</button>
         <button class="btn btn-ghost" onclick="editById('${o.id}')">${ic("pencil")} Editar</button></div>
@@ -826,6 +831,30 @@ function printOS(id){const o=allOS.find(x=>x.id===id),s=statusObj(o.status);
       <div style="text-align:center">_______________________<br>Cliente</div><div style="text-align:center">_______________________<br>${config.nome}</div></div></div>`;
   setTimeout(()=>window.print(),120)}
 
+/* ---------- Comprovante de retirada (impressora térmica 58mm) ---------- */
+async function comprovanteRetirada(id){const o=allOS.find(x=>x.id===id);if(!o)return;
+  if(!o.pin){o.pin=String(Math.floor(1000+Math.random()*9000));await put("os",o);await load();}
+  const dev=[o.marca,o.modelo].filter(Boolean).join(" ")||"—";
+  let st=document.getElementById("termStyle");if(!st){st=document.createElement("style");st.id="termStyle";document.head.appendChild(st);}
+  st.textContent="@media print{@page{size:58mm auto;margin:3mm}}";
+  $("printArea").innerHTML=`<div style="font-family:'Courier New',ui-monospace,monospace;color:#000;width:52mm;margin:0 auto;font-size:11px;line-height:1.4">
+    ${logo?`<div style="text-align:center;margin-bottom:4px"><img src="${logo}" style="width:38px;height:38px;object-fit:cover;border-radius:6px"></div>`:""}
+    <div style="text-align:center;font-weight:bold;font-size:13px">${config.nome||"Assistência"}</div>
+    ${config.contato?`<div style="text-align:center;font-size:10px">${config.contato}</div>`:""}
+    ${config.fone?`<div style="text-align:center;font-size:10px">${config.fone}</div>`:""}
+    <div style="text-align:center;margin:7px 0;border-top:1px dashed #000;border-bottom:1px dashed #000;padding:5px 0;font-weight:bold;font-size:12px">COMPROVANTE DE RETIRADA</div>
+    <div>Ordem Nº: <b>${String(o.num).padStart(3,"0")}</b></div>
+    <div style="margin:5px 0;text-align:center;border:1.5px solid #000;border-radius:4px;padding:5px">Senha de retirada<br><b style="font-size:21px;letter-spacing:3px">${o.pin}</b></div>
+    <div>Cliente: ${o.cliente||"—"}</div>
+    <div>Aparelho: ${dev}</div>
+    <div>Entrada: ${fmtDate(o.criadoTs)}</div>
+    <div>Valor: <b>${brl(o.valor)}</b></div>
+    <div style="margin-top:7px;border-top:1px dashed #000;padding-top:5px;font-size:10px">Guarde este comprovante. Apresente-o com a senha para retirar o aparelho.</div>
+    <div style="text-align:center;margin-top:8px;font-size:9px">${new Date().toLocaleString("pt-BR")}</div>
+    <div style="text-align:center;margin-top:6px">* * *</div></div>`;
+  vib(10);
+  setTimeout(()=>{window.print();setTimeout(()=>{if(st)st.textContent="";},800);},160);}
+
 /* ---------- Orçamento em PDF ---------- */
 function loadJsPDF(){return new Promise((res,rej)=>{if(window.jspdf&&window.jspdf.jsPDF)return res();
   const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js";
@@ -833,7 +862,54 @@ function loadJsPDF(){return new Promise((res,rej)=>{if(window.jspdf&&window.jspd
 function rasterLogo(){return new Promise(res=>{if(!logo)return res(null);const img=new Image();
   img.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=140;const x=c.getContext("2d");x.drawImage(img,0,0,140,140);res(c.toDataURL("image/png"))}catch(e){res(null)}};
   img.onerror=()=>res(null);img.src=logo})}
+function buildOrcamentoHTML(o){const dev=[o.marca,o.modelo].filter(Boolean).join(" ")||"—";const hoje=new Date().toLocaleDateString("pt-BR");
+  return `<!doctype html><meta charset="utf-8"><style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{color:#111b2a;width:794px}
+  .hd{display:flex;align-items:center;gap:14px;padding:34px 44px 18px}
+  .hd img{width:58px;height:58px;border-radius:12px;object-fit:cover}
+  .hd .nm{font-size:20px;font-weight:800}
+  .hd .ct{font-size:11px;color:#6e7d8c;margin-top:3px;line-height:1.5}
+  .band{background:linear-gradient(135deg,#2f80ff,#13d1e6);color:#fff;padding:10px 44px;display:flex;justify-content:space-between;align-items:center}
+  .band .t{font-size:14px;font-weight:800;letter-spacing:.3px}
+  .band .d{font-size:11px}
+  .body{padding:26px 44px}
+  .two{display:flex;gap:40px;margin-bottom:22px}
+  .fld .l{font-size:9px;color:#6e7d8c;font-weight:700;letter-spacing:.5px}
+  .fld .v{font-size:14px;font-weight:700;margin-top:3px}
+  .fld .s{font-size:10px;color:#6e7d8c;margin-top:2px}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th{background:#f2f6fa;color:#6e7d8c;font-size:9px;letter-spacing:.5px;text-align:left;padding:9px 12px}
+  th.r,td.r{text-align:right}
+  td{padding:12px;font-size:12px;border-bottom:1px solid #e2e8f0}
+  .tot{display:flex;justify-content:flex-end;gap:38px;align-items:center;margin-top:18px}
+  .tot .tl{font-size:15px;font-weight:800}
+  .tot .tv{font-size:17px;font-weight:800;color:#2f80ff}
+  .notes{margin-top:26px;color:#6e7d8c;font-size:10.5px;line-height:1.9}
+  .foot{margin-top:40px;border-top:1px solid #e2e8f0;padding-top:8px;text-align:center;color:#8a97a6;font-size:9px}
+  </style>
+  <div class="hd">${logo?`<img src="${logo}">`:""}<div><div class="nm">${config.nome||"Assistência"}</div><div class="ct">${[config.contato,config.fone].filter(Boolean).join(" · ")}</div></div></div>
+  <div class="band"><div class="t">ORÇAMENTO Nº ${String(o.num).padStart(4,"0")}</div><div class="d">Data: ${hoje}</div></div>
+  <div class="body">
+    <div class="two"><div class="fld"><div class="l">CLIENTE</div><div class="v">${o.cliente||"—"}</div>${o.fone?`<div class="s">${o.fone}</div>`:""}</div>
+      <div class="fld"><div class="l">APARELHO</div><div class="v">${dev}</div>${o.imei?`<div class="s">IMEI: ${o.imei}</div>`:""}</div></div>
+    <table><thead><tr><th>DESCRIÇÃO DO SERVIÇO</th><th class="r">VALOR</th></tr></thead>
+      <tbody><tr><td>${o.defeito||"Serviço técnico"}</td><td class="r">${brl(o.valor)}</td></tr></tbody></table>
+    <div class="tot"><div class="tl">TOTAL</div><div class="tv">${brl(o.valor)}</div></div>
+    <div class="notes">• Orçamento válido por 7 dias.<br>• Garantia de ${o.garantia||90} dias sobre o serviço após a entrega.<br>• Valores sujeitos a confirmação após análise técnica.</div>
+    <div class="foot">${config.nome||""} • Orçamento gerado pelo sistema</div>
+  </div>`;}
 async function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;
+  if(window.desktop&&window.desktop.gerarPdf){
+    toast("Gerando orçamento…");
+    try{const r=await window.desktop.gerarPdf(buildOrcamentoHTML(o),"Orcamento-"+String(o.num).padStart(4,"0")+".pdf");
+      if(r&&r.ok){toast("Orçamento gerado ✓");
+        const dv=[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho",fone=(o.fone||"").replace(/\D/g,""),num=fone?(fone.length<=11?"55"+fone:fone):"";
+        window.open(`https://wa.me/${num}?text=`+encodeURIComponent(`Olá ${o.cliente}! Segue o orçamento do seu ${dv} (vou anexar o PDF).`),"_blank");
+      }else toast("Não consegui gerar o PDF");
+    }catch(e){toast("Não consegui gerar o PDF")}
+    return;
+  }
   toast("Gerando orçamento…");
   try{await loadJsPDF()}catch(e){toast("Sem internet pra gerar o PDF");return}
   const JsPDF=window.jspdf.jsPDF,doc=new JsPDF({unit:"pt",format:"a4"});
