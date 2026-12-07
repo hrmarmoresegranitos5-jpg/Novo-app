@@ -3,8 +3,17 @@ const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
 
-// Tela preta/travada em alguns notebooks: o app não precisa de aceleração de vídeo (GPU).
-app.disableHardwareAcceleration();
+// Aceleração de vídeo (GPU) ligada para a navegação ficar rápida.
+// Se a GPU der problema neste PC, o app grava um aviso e reabre sem ela (modo seguro).
+const marcaSemGpu = () => path.join(app.getPath('userData'), 'sem-gpu.flag');
+let semGpu = false;
+try { semGpu = fs.existsSync(marcaSemGpu()); } catch (e) {}
+if (semGpu) app.disableHardwareAcceleration();
+app.on('child-process-gone', (e, d) => {
+  if (semGpu || !d || d.type !== 'GPU' || d.reason === 'clean-exit') return;
+  try { fs.writeFileSync(marcaSemGpu(), new Date().toISOString() + ' ' + d.reason); } catch (err) {}
+  app.relaunch(); app.exit(0);
+});
 
 // Só uma cópia aberta: abrir o atalho de novo traz a janela que já está aberta para a frente.
 // (Duas cópias disputam os mesmos dados e as duas travam.)

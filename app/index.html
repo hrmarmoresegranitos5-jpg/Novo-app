@@ -35,7 +35,7 @@
   .hdr{position:sticky;top:0;z-index:40;background:
       radial-gradient(130% 150% at 0% 0%,rgba(47,128,255,.28),transparent 52%),
       radial-gradient(130% 150% at 100% 0%,rgba(19,209,230,.22),transparent 52%),rgba(6,10,16,.9);
-    backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+    border-bottom:1px solid var(--line);
     padding:calc(15px + env(safe-area-inset-top)) 18px 15px;display:flex;align-items:center;gap:13px;position:sticky;overflow:hidden}
   .hdr::before{content:"";position:absolute;inset:0;background-image:
       linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
@@ -166,14 +166,14 @@
   .fab .ic-svg{width:20px;height:20px}
   .fab:active{transform:scale(.94)}
 
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(10,15,23,.96);backdrop-filter:blur(16px);
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(10,15,23,.99);
     border-top:1px solid var(--line);display:flex;padding:9px 10px calc(9px + env(safe-area-inset-bottom));justify-content:space-around}
   .nav button{flex:1;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--faint);padding:6px 0;font-size:10.5px;font-weight:600;transition:.15s}
   .nav button .ni{display:grid}.nav button .ni .ic-svg{width:23px;height:23px;transition:.15s}
   .nav button.on{color:var(--b2)}
   .nav button.on .ni .ic-svg{transform:translateY(-1px)}
 
-  .overlay{position:fixed;inset:0;z-index:100;background:rgba(2,4,8,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+  .overlay{position:fixed;inset:0;z-index:100;background:rgba(2,4,8,.82);display:none;align-items:flex-end;justify-content:center}
   .overlay.open{display:flex}
   /* visualização do orçamento */
   .pdfv{position:fixed;inset:0;z-index:400;background:#2a3038;display:none;flex-direction:column}
@@ -366,11 +366,11 @@
   .hero .bar{transform-origin:bottom;animation:barGrow .55s cubic-bezier(.2,.8,.2,1) both}
   .hero .bar:nth-child(2){animation-delay:.04s}.hero .bar:nth-child(3){animation-delay:.08s}.hero .bar:nth-child(4){animation-delay:.12s}
   .hero .bar:nth-child(5){animation-delay:.16s}.hero .bar:nth-child(6){animation-delay:.2s}.hero .bar:nth-child(7){animation-delay:.24s}
-  .hero .shine{position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-140%);animation:shimmer 5s ease-in-out infinite;pointer-events:none;z-index:2}
-  .os-card .accent.a-conserto{animation:pulseWarn 2.2s ease-in-out infinite}
-  .pc-card.low .accent{animation:pulseDanger 2.4s ease-in-out infinite}
+  .hero .shine{position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-140%);animation:shimmer 1.6s ease-out 1;pointer-events:none;z-index:2}
+  .os-card .accent.a-conserto{}
+  .pc-card.low .accent{}
   .stat{transition:transform .15s ease,border-color .15s}
-  .dot{animation:pulseDot 2s ease-in-out infinite}
+  .dot{}
   @keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(23,207,134,.6)}50%{box-shadow:0 0 0 4px rgba(23,207,134,0)}}
   .toast{display:inline-flex;align-items:center;gap:8px}.toast .tk-ic{color:var(--ok);display:grid}.toast .tk-ic .ic-svg{width:17px;height:17px}
   @media(hover:hover){
@@ -429,7 +429,8 @@
     .side-set .sni{display:grid}.side-set .sni .ic-svg{width:19px;height:19px}
     .side-set:hover{background:var(--surface);color:var(--txt)}
     .wrap{margin-left:250px;max-width:1180px;padding:32px 44px}
-    .view{animation:none}
+    .view.on{animation:viewIn .24s cubic-bezier(.2,.8,.2,1)}
+    .sheet{animation:popSheet .24s cubic-bezier(.2,.85,.25,1)}
     .hero{padding:24px 28px}.hero .big{font-size:38px}.hero .mini{height:54px}
     .stats{gap:14px}.stat{padding:20px 14px}.stat b{font-size:28px}
     #osList,#pcList{display:grid;grid-template-columns:1fr 1fr;gap:13px}
@@ -442,6 +443,21 @@
     .grip{display:none}
     .sheet-head{border-radius:24px 24px 0 0}
   }
+  /* ---- animações leves (só transform/opacity: rodam na placa de vídeo, sem travar) ---- */
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes popSheet{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes ovIn{from{opacity:0}to{opacity:1}}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+  .overlay.open{animation:ovIn .16s ease-out}
+  .btn,.status-opt,.chip,.side-item,.side-set,.icon-btn,.av-it button,.tb-op,.cli-op,.os-card,.pc-card,.stat{transition:transform .12s ease,background-color .15s,border-color .15s,box-shadow .15s}
+  .btn:active,.status-opt:active,.chip:active,.side-item:active,.side-set:active,.icon-btn:active,.av-it button:active,.tb-op:active,.cli-op:active{transform:scale(.96)}
+  .os-card:active,.pc-card:active{transform:scale(.985)}
+  @media (hover:hover){.os-card:hover,.pc-card:hover{transform:translateY(-2px)}.stat:hover{transform:translateY(-2px)}}
+  .av-it,.kv,.pc-line,.pg-line,.tb-op,.cli-op{animation:rowIn .22s cubic-bezier(.2,.8,.2,1) both}
+  .dv-block{animation:viewIn .26s cubic-bezier(.2,.8,.2,1) both}
+  .dv-block:nth-child(2){animation-delay:.03s}.dv-block:nth-child(3){animation-delay:.06s}.dv-block:nth-child(4){animation-delay:.09s}.dv-block:nth-child(n+5){animation-delay:.12s}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
   @media print{body{background:#fff;color:#000}.side,.hdr,.fab,.nav,.overlay,.toast,.no-print,#track{display:none !important}.wrap{margin-left:0}#printArea{display:block !important}}
   #printArea{display:none}
 </style>
@@ -652,8 +668,7 @@
     <div class="sheet-body">
       <div class="field"><label>Tipo de aviso</label><div class="wa-types" id="waTypes"></div></div>
       <div class="field"><label>Mensagem (pode editar)</label><textarea id="waTxt" rows="10" style="min-height:220px;line-height:1.5"></textarea></div>
-      <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin:-4px 0 6px;cursor:pointer" id="waLinkRow"><input type="checkbox" id="waLink" onchange="montarWa()" style="width:18px;height:18px"> Incluir link de acompanhamento</label>
-      <div class="hint" id="waLinkHint"></div>
+
       <button class="btn btn-wa" onclick="abrirWa()" id="waGo"></button>
       <button class="btn btn-ghost" style="margin-top:9px" onclick="copiarWa()">Copiar mensagem</button>
     </div></div></div>
@@ -866,7 +881,7 @@ function render(){renderHero();renderAvisos();
   if(q)list=list.filter(o=>[o.cliente,o.marca,o.modelo,o.imei,o.defeito].join(" ").toLowerCase().includes(q));
   if(!list.length){$("osList").innerHTML=`<div class="empty"><div class="em">${ic("inbox")}</div>${allOS.length?'Nada encontrado.':'Nenhuma ordem ainda.<br>Toque em <b>Nova ordem</b>.'}</div>`;return}
   $("osList").innerHTML=list.map((o,i)=>{const s=statusObj(o.status),w=warrantyInfo(o);
-    return `<div class="os-card" onclick="openDetail('${o.id}')" style="animation-delay:${Math.min(i*0.03,0.35)}s"><div class="accent ${o.status==="conserto"?"a-conserto":""}" style="background:${ACCENT[o.status]}"></div>
+    return `<div class="os-card" onclick="openDetail('${o.id}')" style="${i<12?`animation-delay:${i*0.02}s`:"animation:none"}"><div class="accent ${o.status==="conserto"?"a-conserto":""}" style="background:${ACCENT[o.status]}"></div>
       <div class="thumb">${o.fotos&&o.fotos[0]?`<img src="${o.fotos[0]}">`:ic("phone")}</div>
       <div class="os-info"><div class="nm">${o.cliente||"Sem nome"}</div><div class="dv">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div>
         ${o.defeito?`<div class="svc">${ic("wrench")} ${o.defeito}</div>`:""}
@@ -963,7 +978,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
     <div class="dv-block"><h3>Histórico</h3>${histHtml}</div>
     ${o.fotos&&o.fotos.length?`<div class="dv-block"><h3>Fotos de entrada</h3><div class="thumb-row">${o.fotos.map(f=>`<img src="${f}" onclick="viewImg('${f}')">`).join("")}</div></div>`:""}
     <div class="no-print">
-      <button class="btn btn-wa" onclick="sendWhats('${o.id}')">${ic("wa")} Avisar cliente + rastreio</button>
+      <button class="btn btn-wa" onclick="sendWhats('${o.id}')">${ic("wa")} Avisar cliente</button>
       <button class="btn" style="margin-top:9px" onclick="gerarOrcamento('${o.id}')">${ic("receipt")} Orçamento em PDF</button>
       <div class="btn-row"><button class="btn btn-ghost" onclick="comprovanteEntrada('${o.id}')">${ic("receipt")} Comprovante de entrada</button>
         <button class="btn btn-ghost" onclick="etiquetaAparelho('${o.id}')">${ic("layers")} Etiqueta do aparelho</button></div>
@@ -1009,15 +1024,13 @@ function msgPadrao(o,st){const nome=(o.cliente||"").trim().split(/\s+/)[0]||"cli
     entregue:`${oi}\n\nObrigado pela preferência!\n\n`+(garDias(o)>0?`Seu ${dev} tem garantia de ${garDias(o)} dias${w?`, até ${fmtDate(w.end)}`:""}, cobrindo o serviço realizado.`:`Este serviço não tem garantia.`)+`\n\nQualquer dúvida, é só chamar.`
   }[st]||oi}
 function sendWhats(id,tipo){const o=allOS.find(x=>x.id===id);if(!o)return;waO=o;waTipo=tipo||o.status;vib(10);
-  const site=temSiteRastreio();$("waLink").checked=site;$("waLink").disabled=!site;$("waLinkRow").style.opacity=site?"1":".5";
-  $("waLinkHint").textContent="O cliente abre o link no celular e vê o andamento do conserto.";
+
   $("waGo").innerHTML=ic("wa")+(o.fone?" Abrir no WhatsApp":" Abrir no WhatsApp (sem número)");
   pintarWaTipos();$("waTxt").value=msgPadrao(o,waTipo);montarWa(true);$("waOverlay").classList.add("open")}
 const WA_EXTRAS=[{k:"lembrete",t:"Lembrete de retirada",i:"bolt"},{k:"cobranca",t:"Cobrança",i:"wallet"}];
 function pintarWaTipos(){$("waTypes").innerHTML=[...STATUSES,...WA_EXTRAS].map(st=>`<div class="status-opt ${waTipo===st.k?'sel':''}" onclick="trocarWaTipo('${st.k}')">${ic(st.i)}${st.t}</div>`).join("")}
 function trocarWaTipo(k){waTipo=k;pintarWaTipos();$("waTxt").value=msgPadrao(waO,k);montarWa(true)}
-function montarWa(){const t=$("waTxt");let v=t.value.replace(/\n*Acompanhe o conserto: \S+\s*$/,"");
-  if($("waLink").checked&&temSiteRastreio())v=v.replace(/\s+$/,"")+`\n\nAcompanhe o conserto: ${trackLink(waO)}`;t.value=v}
+function montarWa(){}// link de rastreio desativado por enquanto
 function fecharWa(){$("waOverlay").classList.remove("open")}
 function abrirWa(){const txt=$("waTxt").value.trim();if(!txt){toast("Escreva a mensagem");return}
   window.open(`https://wa.me/${waNumero(waO)}?text=${encodeURIComponent(txt)}`,"_blank");vib(15);fecharWa()}
