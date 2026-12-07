@@ -531,6 +531,14 @@
       <div class="sec-title">Mensagem do WhatsApp (pronto)</div>
       <div class="field"><label>Variáveis: {cliente} {aparelho} {valor} {loja} {garantia}</label><textarea id="c_msg_pronto" placeholder="Olá {cliente}! Seu {aparelho} está PRONTO ✅ pra retirar. Valor: {valor}."></textarea></div>
 
+      <div class="sec-title">Impressora térmica (58mm)</div>
+      <div class="field"><label>Porta da impressora</label>
+        <div style="display:flex;gap:8px"><select id="c_tport" style="flex:1"><option value="">Usar a janela de impressão do Windows</option></select>
+        <button type="button" class="btn btn-ghost" style="width:auto;padding:0 14px" onclick="detectarPortas(true)">Detectar</button></div>
+        <div id="c_tport_info" style="font-size:12px;color:var(--muted);margin-top:7px">Pareie a impressora no Bluetooth do Windows e clique em Detectar.</div></div>
+      <div class="field"><label>Logo no comprovante</label><div class="seg" id="tlogoSeg"></div></div>
+      <button type="button" class="btn btn-ghost" onclick="testeTermica()" style="margin-bottom:15px">Imprimir teste</button>
+
       <button class="btn" onclick="saveConfig()">Salvar</button>
       <div class="sec-title">Dados</div>
       <button class="btn btn-ghost" onclick="exportData()" style="margin-bottom:9px">Backup (JSON)</button>
@@ -574,15 +582,24 @@ const MARK='<svg viewBox="0 0 24 24" fill="none"><rect x="6.2" y="2.6" width="11
 
 /* ---------- IndexedDB ---------- */
 const DB_NAME="os_assist";let db;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,2);
+function openDB(){return new Promise((res,rej)=>{let fim=false;const ok=v=>{if(!fim){fim=true;clearTimeout(tm);res(v)}},erro=e=>{if(!fim){fim=true;clearTimeout(tm);rej(e)}};
+  const tm=setTimeout(()=>erro(new Error("timeout")),10000);
+  const r=indexedDB.open(DB_NAME,2);
+  r.onblocked=()=>erro(new Error("blocked"));
   r.onupgradeneeded=e=>{const d=e.target.result;
     if(!d.objectStoreNames.contains("os"))d.createObjectStore("os",{keyPath:"id"});
     if(!d.objectStoreNames.contains("pecas"))d.createObjectStore("pecas",{keyPath:"id"});
     if(!d.objectStoreNames.contains("caixa"))d.createObjectStore("caixa",{keyPath:"id"})};
-  r.onsuccess=e=>{db=e.target.result;res()};r.onerror=e=>rej(e)})}
-function all(s){return new Promise(r=>{const o=db.transaction(s,"readonly").objectStore(s).getAll();o.onsuccess=()=>r(o.result||[])})}
-function put(s,o){return new Promise(r=>{db.transaction(s,"readwrite").objectStore(s).put(o).onsuccess=()=>r()})}
-function del(s,id){return new Promise(r=>{db.transaction(s,"readwrite").objectStore(s).delete(id).onsuccess=()=>r()})}
+  r.onsuccess=e=>{db=e.target.result;db.onversionchange=()=>{try{db.close()}catch(_){}};ok()};r.onerror=e=>erro(e)})}
+function telaErroDados(){const d=document.createElement("div");
+  d.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#060a10;color:#e8eef6;font-family:system-ui;padding:24px;text-align:center";
+  d.innerHTML=`<div style="max-width:420px"><div style="font-size:20px;font-weight:700;margin-bottom:10px">Não foi possível abrir os dados</div>
+    <div style="font-size:14px;opacity:.8;margin-bottom:20px">Talvez o sistema já esteja aberto em outra janela. Feche as outras janelas do Conect Cell e tente de novo. Seus dados continuam salvos.</div>
+    <button onclick="location.reload()" style="border:0;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2f80ff,#13d1e6);cursor:pointer">Tentar de novo</button></div>`;
+  document.body.appendChild(d)}
+function all(s){return new Promise((r,j)=>{try{const o=db.transaction(s,"readonly").objectStore(s).getAll();o.onsuccess=()=>r(o.result||[]);o.onerror=()=>j(o.error)}catch(e){j(e)}})}
+function put(s,o){return new Promise((r,j)=>{try{const q=db.transaction(s,"readwrite").objectStore(s).put(o);q.onsuccess=()=>r();q.onerror=()=>{toast("Erro ao salvar");j(q.error)}}catch(e){toast("Erro ao salvar");j(e)}})}
+function del(s,id){return new Promise((r,j)=>{try{const q=db.transaction(s,"readwrite").objectStore(s).delete(id);q.onsuccess=()=>r();q.onerror=()=>j(q.error)}catch(e){j(e)}})}
 
 /* ---------- State ---------- */
 const STATUSES=[{k:"orcamento",t:"Orçamento",c:"b-orcamento",i:"receipt"},{k:"aprovado",t:"Aprovado",c:"b-aprovado",i:"check"},
@@ -831,9 +848,75 @@ function printOS(id){const o=allOS.find(x=>x.id===id),s=statusObj(o.status);
       <div style="text-align:center">_______________________<br>Cliente</div><div style="text-align:center">_______________________<br>${config.nome}</div></div></div>`;
   setTimeout(()=>window.print(),120)}
 
+/* ---------- Impressora térmica direta (ESC/POS pela porta COM do Bluetooth) ---------- */
+const temTermicaDireta=()=>!!(window.desktop&&window.desktop.termicaImprimir);
+function buildTlogoSeg(){$("tlogoSeg").innerHTML=[[true,"Imprimir"],[false,"Sem logo"]].map(([v,l])=>`<div class="status-opt ${cfgDraft.tlogo===v?'sel':''}" onclick="cfgDraft.tlogo=${v};buildTlogoSeg()">${l}</div>`).join("")}
+async function detectarPortas(avisar){const sel=$("c_tport"),info=$("c_tport_info");
+  if(!temTermicaDireta()){info.textContent="A impressão direta funciona no aplicativo do computador.";return}
+  info.textContent="Procurando portas…";let portas=[];
+  try{portas=await window.desktop.termicaPortas()}catch(e){}
+  const atual=config.termicaPorta||"";
+  const usaveis=portas.filter(p=>!p.entrada);
+  sel.innerHTML=`<option value="">Usar a janela de impressão do Windows</option>`+usaveis.map(p=>`<option value="${p.porta}">${p.porta} — ${p.bluetooth?"Bluetooth (saída)":p.nome}</option>`).join("");
+  if(atual&&usaveis.some(p=>p.porta===atual))sel.value=atual;
+  else if(avisar||!atual){const bt=usaveis.find(p=>p.bluetooth);if(bt)sel.value=bt.porta}
+  info.textContent=usaveis.length?(sel.value?`Impressora em ${sel.value}. Clique em "Imprimir teste" e depois em Salvar.`:"Escolha a porta da impressora."):"Nenhuma porta encontrada. Pareie a impressora no Bluetooth do Windows.";
+  if(avisar)toast(usaveis.length?"Portas atualizadas":"Nenhuma impressora encontrada")}
+// Texto sem acentos: a maioria das térmicas baratas não tem tabela de caracteres em português confiável.
+const semAcento=t=>String(t==null?"":t).replace(/[\u00a0\u202f]/g," ").replace(/[ºª°]/g,m=>({"º":"o","ª":"a","°":"o"}[m])).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\x20-\x7E\n]/g,"");
+const TW=32;// 32 colunas na fonte padrão em 58mm
+function Esc(){const b=[];const api={
+  raw(...x){x.flat().forEach(v=>b.push(v&255));return api},
+  init(){return api.raw(0x1B,0x40,0x1B,0x74,0x00)},
+  align(a){return api.raw(0x1B,0x61,{l:0,c:1,r:2}[a]||0)},
+  bold(on){return api.raw(0x1B,0x45,on?1:0)},
+  size(w,h){return api.raw(0x1D,0x21,((w-1)<<4)|(h-1))},
+  text(t){for(const ch of semAcento(t))b.push(ch.charCodeAt(0));return api},
+  line(t=""){return api.text(t).raw(0x0A)},
+  wrap(t){const out=[];String(semAcento(t)).split("\n").forEach(par=>{let l="";par.split(/\s+/).filter(Boolean).forEach(w=>{while(w.length>TW){if(l){out.push(l);l=""}out.push(w.slice(0,TW));w=w.slice(TW)}if((l+" "+w).trim().length>TW){out.push(l);l=w}else l=(l?l+" ":"")+w});out.push(l)});out.forEach(x=>api.line(x));return api},
+  pair(a,v){a=semAcento(a);v=semAcento(v);const sp=TW-a.length-v.length;return sp>=1?api.line(a+" ".repeat(sp)+v):api.line(a).line(" ".repeat(Math.max(0,TW-v.length))+v)},
+  rule(c="-"){return api.line(c.repeat(TW))},
+  feed(n=1){return api.raw(0x1B,0x64,n)},
+  image(px){if(px)api.raw(px);return api},
+  bytes(){return new Uint8Array(b)}};return api}
+// Converte o logo em imagem preto e branco (comando GS v 0) para a térmica.
+function logoTermica(larg=160){return new Promise(res=>{if(!logo)return res(null);const img=new Image();
+  img.onload=()=>{try{const w=Math.ceil(larg/8)*8,h=Math.round(w*img.height/img.width)||w;const c=document.createElement("canvas");c.width=w;c.height=h;
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+    const g=new Float32Array(w*h);for(let i=0;i<w*h;i++){const a=d[i*4+3]/255;g[i]=255*(1-a)+a*(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])}
+    for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=y*w+xx,o=g[i],n=o<128?0:255,er=o-n;g[i]=n;// Floyd–Steinberg
+      if(xx+1<w)g[i+1]+=er*7/16;if(y+1<h){if(xx>0)g[i+w-1]+=er*3/16;g[i+w]+=er*5/16;if(xx+1<w)g[i+w+1]+=er/16}}
+    const bw=w/8,out=[0x1D,0x76,0x30,0x00,bw&255,bw>>8,h&255,h>>8];
+    for(let y=0;y<h;y++)for(let bx=0;bx<bw;bx++){let v=0;for(let k=0;k<8;k++)if(g[y*w+bx*8+k]<128)v|=0x80>>k;out.push(v)}
+    res(out)}catch(e){res(null)}};img.onerror=()=>res(null);img.src=logo})}
+function b64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+async function enviarTermica(u8){const r=await window.desktop.termicaImprimir(config.termicaPorta,b64(u8));
+  if(!r||!r.ok){toast((r&&r.error)||"Não foi possível imprimir");return false}return true}
+async function cabecalhoTermica(e){e.init().align("c");
+  if(config.termicaLogo!==false){const px=await logoTermica();if(px)e.image(px).line()}
+  e.bold(1).size(1,2).wrap(config.nome||"Assistencia").size(1,1).bold(0);
+  if(config.contato)e.wrap(config.contato);if(config.fone)e.line(config.fone);return e}
+async function testeTermica(){if(!temTermicaDireta()){toast("Disponível no aplicativo do computador");return}
+  const porta=$("c_tport").value;if(!porta){toast("Escolha a porta da impressora");return}
+  const antes=config.termicaPorta;config.termicaPorta=porta;
+  const e=await cabecalhoTermica(Esc());
+  e.rule().bold(1).line("TESTE DE IMPRESSAO").bold(0).wrap("Se voce esta lendo isto, a impressora esta pronta para os comprovantes.").line(new Date().toLocaleString("pt-BR")).rule().line("Impressora funcionando!").feed(4);
+  toast("Imprimindo teste…");const ok=await enviarTermica(e.bytes());config.termicaPorta=antes;
+  if(ok){toast("Teste enviado ✓ — clique em Salvar");$("c_tport_info").textContent=`Impressora em ${porta}. Se saiu o papel, clique em Salvar.`}}
+
 /* ---------- Comprovante de retirada (impressora térmica 58mm) ---------- */
 async function comprovanteRetirada(id){const o=allOS.find(x=>x.id===id);if(!o)return;
   if(!o.pin){o.pin=String(Math.floor(1000+Math.random()*9000));await put("os",o);await load();}
+  if(temTermicaDireta()&&config.termicaPorta){
+    const dev=[o.marca,o.modelo].filter(Boolean).join(" ")||"-";
+    const e=await cabecalhoTermica(Esc());
+    e.rule("=").bold(1).line("COMPROVANTE DE RETIRADA").bold(0).rule("=").align("l")
+     .pair("Ordem No:",String(o.num).padStart(3,"0")).line()
+     .align("c").line("Senha de retirada").bold(1).size(2,2).line(o.pin).size(1,1).bold(0).line().align("l")
+     .wrap("Cliente: "+(o.cliente||"-")).wrap("Aparelho: "+dev).pair("Entrada:",fmtDate(o.criadoTs)).bold(1).pair("Valor:",brl(o.valor)).bold(0)
+     .rule().wrap("Guarde este comprovante. Apresente-o com a senha para retirar o aparelho.")
+     .align("c").line().line(new Date().toLocaleString("pt-BR")).line("* * *").feed(4);
+    vib(10);toast("Imprimindo…");if(await enviarTermica(e.bytes()))toast("Comprovante impresso ✓");return}
   const dev=[o.marca,o.modelo].filter(Boolean).join(" ")||"—";
   let st=document.getElementById("termStyle");if(!st){st=document.createElement("style");st.id="termStyle";document.head.appendChild(st);}
   st.textContent="@media print{@page{size:58mm auto;margin:3mm}}";
@@ -1036,9 +1119,9 @@ function pickAccent(k){cfgDraft.accent=k;vib(8);buildAccentRow();applyAccent(k)}
 function buildVibSeg(){$("vibSeg").innerHTML=[[true,"Ligada"],[false,"Desligada"]].map(([v,l])=>`<div class="status-opt ${cfgDraft.vibrate===v?'sel':''}" onclick="pickVib(${v})">${l}</div>`).join("")}
 function pickVib(v){cfgDraft.vibrate=v;if(v){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}buildVibSeg()}
 function openConfig(){$("c_nome").value=config.nome;$("c_contato").value=config.contato||"";$("c_fone").value=config.fone||"";$("c_trackbase").value=config.trackBase||"";
-  cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false};
+  cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false,tlogo:config.termicaLogo!==false};
   $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
-  buildThemeSeg();buildAccentRow();buildVibSeg();
+  buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();detectarPortas(false);
   $("logoPrev").innerHTML=logo?`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`:MARK;$("configOverlay").classList.add("open")}
 function closeConfig(){$("configOverlay").classList.remove("open");applyPrefs()}
 async function setLogo(e){const f=e.target.files[0];if(!f)return;logo=await compress(f,240);localStorage.setItem("os_logo",logo);
@@ -1047,6 +1130,7 @@ function saveConfig(){config.nome=$("c_nome").value.trim()||"Minha Assistência"
   config.theme=cfgDraft.theme;config.accent=cfgDraft.accent;config.vibrate=cfgDraft.vibrate;
   config.garantiaPadrao=parseInt($("c_gar").value)||90;config.minPadrao=parseInt($("c_min").value)||2;
   config.msgs=config.msgs||{};config.msgs.pronto=$("c_msg_pronto").value.trim();
+  config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;
   localStorage.setItem("os_cfg",JSON.stringify(config));applyBrand();applyPrefs();$("configOverlay").classList.remove("open");toast("Salvo ✓")}
 async function exportData(){const data={config,logo,os:await all("os"),pecas:await all("pecas"),caixa:await all("caixa")};
   const b=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backup-os.json";a.click();toast("Backup gerado")}
@@ -1088,7 +1172,8 @@ function renderTracking(code){let p;try{p=JSON.parse(decodeURIComponent(atob(cod
 
 /* ---------- Init ---------- */
 (async()=>{const h=location.hash;if(h.startsWith("#t=")){$("app").style.display="none";renderTracking(h.slice(3));return}
-  applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";await openDB();applyBrand();await load()})();
+  applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";applyBrand();
+  try{await openDB();await load()}catch(e){console.error(e);telaErroDados()}})();
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t="))location.reload()});
 </script>
 </body>
