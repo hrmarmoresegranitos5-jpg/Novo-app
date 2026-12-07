@@ -30,7 +30,7 @@ ipcMain.handle('termica-portas', () => new Promise(resolve => {
       const [nome, id = ''] = l.split('|');
       const porta = (nome.match(/\((COM\d+)\)/) || [])[1];
       const bt = /^BTHENUM/i.test(id);
-      const entrada = bt && /_000000000000_/i.test(id);
+      const entrada = bt && /[&_\\]0{12}_/i.test(id); // porta de ENTRADA: endereço Bluetooth zerado
       return { porta, nome: nome.replace(/\s*\(COM\d+\)/, ''), bluetooth: bt, entrada };
     }).filter(p => p.porta);
     portas.sort((a, b) => (a.entrada - b.entrada) || (b.bluetooth - a.bluetooth) || a.porta.localeCompare(b.porta, undefined, { numeric: true }));
@@ -39,17 +39,50 @@ ipcMain.handle('termica-portas', () => new Promise(resolve => {
 }));
 
 // Envia os bytes ESC/POS direto para a porta (ex.: COM7). Não precisa de driver de impressora.
-ipcMain.handle('termica-imprimir', async (e, { porta, dados }) => {
+// 1º tenta abrir a porta direto; se falhar, usa a SerialPort do próprio Windows (PowerShell),
+// que lida melhor com portas Bluetooth e devolve o motivo real do erro.
+function explicarErroPorta(msg, porta) {
+  const m = String(msg || '');
+  if (/semaphore|sem.foro|timeout|tempo limite|121/i.test(m)) return 'A impressora não respondeu na ' + porta + '. Veja se ela está ligada, perto do computador e desconectada do celular.';
+  if (/access|acesso|denied|negado|in use|em uso|busy/i.test(m)) return 'A ' + porta + ' está em uso por outro programa (ou pelo celular). Feche outros apps de impressão e tente de novo.';
+  if (/does not exist|não existe|not found|no such|cannot find/i.test(m)) return 'A porta ' + porta + ' não existe mais. Clique em Detectar nas Configurações.';
+  return 'Não consegui imprimir na ' + porta + '. Veja se a impressora está ligada e desconectada do celular. (' + m.slice(0, 120) + ')';
+}
+function imprimirPowerShell(porta, buf, baud) {
+  return new Promise(resolve => {
+    const tmp = path.join(app.getPath('temp'), 'conectcell-termica-' + Date.now() + '.bin');
+    try { fs.writeFileSync(tmp, buf); } catch (e) { return resolve({ ok: false, error: String(e) }); }
+    // DTR/RTS ligados: muitas impressoras USB/Bluetooth ignoram os dados sem esse sinal.
+    const ps = "$ErrorActionPreference='Stop';try{$p=New-Object System.IO.Ports.SerialPort '" + porta + "'," + (parseInt(baud) || 9600) + ";" +
+      "$p.DtrEnable=$true;$p.RtsEnable=$true;$p.Handshake='None';$p.WriteTimeout=10000;$p.Open();" +
+      "$b=[IO.File]::ReadAllBytes('" + tmp.replace(/'/g, "''") + "');$p.Write($b,0,$b.Length);" +
+      "$t=[Math]::Max(800,[int]($b.Length*10*1000/" + (parseInt(baud) || 9600) + ")+500);Start-Sleep -Milliseconds $t;$p.Close();'OK'}catch{Write-Output ('ERRO:'+$_.Exception.Message)}";
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true, timeout: 60000 }, (err, out) => {
+      try { fs.unlinkSync(tmp); } catch (e) {}
+      const o = String(out || '').trim();
+      if (/OK\s*$/.test(o)) return resolve({ ok: true });
+      resolve({ ok: false, error: o.replace(/^ERRO:/, '') || String(err && err.message || err || 'falhou') });
+    });
+  });
+}
+ipcMain.handle('termica-imprimir', async (e, { porta, dados, baud }) => {
   if (!/^COM\d+$/i.test(String(porta || ''))) return { ok: false, error: 'Porta inválida' };
+  porta = porta.toUpperCase();
   const buf = Buffer.from(dados, 'base64');
-  const tarefa = (async () => {
-    const fh = await fs.promises.open('\\\\.\\' + porta.toUpperCase(), 'r+');
+  // 1º: porta serial do Windows (configura velocidade e sinal DTR)
+  const r1 = await imprimirPowerShell(porta, buf, baud);
+  if (r1.ok) return r1;
+  // 2º: escrita direta na porta
+  const direto = (async () => {
+    const fh = await fs.promises.open('\\\\.\\' + porta, 'r+');
     try { await fh.write(buf, 0, buf.length); } finally { await fh.close(); }
     return { ok: true };
   })();
-  const limite = new Promise(r => setTimeout(() => r({ ok: false, error: 'A impressora não respondeu. Veja se ela está ligada e perto do computador.' }), 12000));
-  try { return await Promise.race([tarefa, limite]); }
-  catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+  const limite = new Promise(r => setTimeout(() => r({ ok: false, error: 'timeout' }), 12000));
+  let r2;
+  try { r2 = await Promise.race([direto, limite]); } catch (err) { r2 = { ok: false, error: String(err && err.message || err) }; }
+  if (r2.ok) return r2;
+  return { ok: false, error: explicarErroPorta(r1.error || r2.error, porta) };
 });
 
 // ---------- Backup automático (Documentos\Conect Cell Backups) ----------

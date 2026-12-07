@@ -618,9 +618,10 @@
 
       <div class="sec-title">Impressora térmica (58mm)</div>
       <div class="field"><label>Porta da impressora</label>
-        <div style="display:flex;gap:8px"><select id="c_tport" style="flex:1"><option value="">Usar a janela de impressão do Windows</option></select>
+        <div style="display:flex;gap:8px"><select id="c_tport" style="flex:1" onchange="$('c_tport_info').textContent=this.value?'Impressora em '+this.value+'. Clique em Imprimir teste e depois em Salvar.':'Usando a janela de impressão do Windows.'"><option value="">Usar a janela de impressão do Windows</option></select>
         <button type="button" class="btn btn-ghost" style="width:auto;padding:0 14px" onclick="detectarPortas(true)">Detectar</button></div>
         <div id="c_tport_info" style="font-size:12px;color:var(--muted);margin-top:7px">Pareie a impressora no Bluetooth do Windows e clique em Detectar.</div></div>
+      <div class="field"><label>Velocidade da porta</label><select id="c_tbaud"><option value="9600">9600 (padrão)</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option></select></div>
       <div class="field"><label>Logo no comprovante</label><div class="seg" id="tlogoSeg"></div></div>
       <button type="button" class="btn btn-ghost" onclick="testeTermica()" style="margin-bottom:15px">Imprimir teste</button>
 
@@ -755,7 +756,7 @@ function applyAccent(k){const a=ACCENTS[k]||ACCENTS.azul,r=document.documentElem
 function applyTheme(t){const h=document.documentElement;if(t==="light")h.setAttribute("data-theme","light");else h.removeAttribute("data-theme");
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#eef2f7":"#060a10";}
 function applyPrefs(){applyTheme(config.theme);applyAccent(config.accent)}
-const toast=m=>{const t=$("toast");t.innerHTML=`<span class="tk-ic">${ic("check")}</span>`+String(m).replace(/\s*✓$/,"");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)};
+const toast=(m,erro)=>{const t=$("toast");t.innerHTML=`<span class="tk-ic"${erro?' style="color:var(--danger)"':''}>${ic(erro?"warn":"check")}</span>`+String(m).replace(/\s*✓$/,"");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)};
 const fmtDate=ts=>new Date(ts).toLocaleDateString("pt-BR");
 const fmtDT=ts=>new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const daysIn=ts=>Math.floor((Date.now()-ts)/86400000);
@@ -1054,7 +1055,7 @@ async function detectarPortas(avisar){const sel=$("c_tport"),info=$("c_tport_inf
   try{portas=await window.desktop.termicaPortas()}catch(e){}
   const atual=config.termicaPorta||"";
   const usaveis=portas.filter(p=>!p.entrada);
-  sel.innerHTML=`<option value="">Usar a janela de impressão do Windows</option>`+usaveis.map(p=>`<option value="${p.porta}">${p.porta} — ${p.bluetooth?"Bluetooth (saída)":p.nome}</option>`).join("");
+  sel.innerHTML=`<option value="">Usar a janela de impressão do Windows</option>`+usaveis.map(p=>`<option value="${p.porta}">${p.porta} — ${p.bluetooth?"Bluetooth":p.nome}</option>`).join("");
   if(atual&&usaveis.some(p=>p.porta===atual))sel.value=atual;
   else if(avisar||!atual){const bt=usaveis.find(p=>p.bluetooth);if(bt)sel.value=bt.porta}
   info.textContent=usaveis.length?(sel.value?`Impressora em ${sel.value}. Clique em "Imprimir teste" e depois em Salvar.`:"Escolha a porta da impressora."):"Nenhuma porta encontrada. Pareie a impressora no Bluetooth do Windows.";
@@ -1087,18 +1088,19 @@ function logoTermica(larg=160){return new Promise(res=>{if(!logo)return res(null
     for(let y=0;y<h;y++)for(let bx=0;bx<bw;bx++){let v=0;for(let k=0;k<8;k++)if(g[y*w+bx*8+k]<128)v|=0x80>>k;out.push(v)}
     res(out)}catch(e){res(null)}};img.onerror=()=>res(null);img.src=logo})}
 function b64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
-async function enviarTermica(u8){const r=await window.desktop.termicaImprimir(config.termicaPorta,b64(u8));
-  if(!r||!r.ok){toast((r&&r.error)||"Não foi possível imprimir");return false}return true}
+async function enviarTermica(u8){const r=await window.desktop.termicaImprimir(config.termicaPorta,b64(u8),config.termicaBaud||9600);
+  if(!r||!r.ok){const e=String((r&&r.error)||"");
+    toast(e||"Não foi possível imprimir",true);return false}return true}
 async function cabecalhoTermica(e){e.init().align("c");
   if(config.termicaLogo!==false){const px=await logoTermica();if(px)e.image(px).line()}
   e.bold(1).size(1,2).wrap(config.nome||"Assistencia").size(1,1).bold(0);
   if(config.contato)e.wrap(config.contato);if(config.fone)e.line(config.fone);return e}
 async function testeTermica(){if(!temTermicaDireta()){toast("Disponível no aplicativo do computador");return}
   const porta=$("c_tport").value;if(!porta){toast("Escolha a porta da impressora");return}
-  const antes=config.termicaPorta;config.termicaPorta=porta;
+  const antes=config.termicaPorta,antesB=config.termicaBaud;config.termicaPorta=porta;config.termicaBaud=parseInt($("c_tbaud").value)||9600;
   const e=await cabecalhoTermica(Esc());
   e.rule().bold(1).line("TESTE DE IMPRESSAO").bold(0).wrap("Se voce esta lendo isto, a impressora esta pronta para os comprovantes.").line(new Date().toLocaleString("pt-BR")).rule().line("Impressora funcionando!").feed(4);
-  toast("Imprimindo teste…");const ok=await enviarTermica(e.bytes());config.termicaPorta=antes;
+  toast("Imprimindo teste…");const ok=await enviarTermica(e.bytes());config.termicaPorta=antes;config.termicaBaud=antesB;
   if(ok){toast("Teste enviado ✓ — clique em Salvar");$("c_tport_info").textContent=`Impressora em ${porta}. Se saiu o papel, clique em Salvar.`}}
 
 /* ---------- Comprovante de retirada (impressora térmica 58mm) ---------- */
@@ -1341,7 +1343,7 @@ function openConfig(){$("c_nome").value=config.nome;$("c_contato").value=config.
   cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false,tlogo:config.termicaLogo!==false};
   $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
   garDraft=garantias().map(g=>({...g}));renderGarList();tbDraft=tabela().map(t=>({...t}));renderTbList();
-  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();detectarPortas(false);
+  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();$("c_tbaud").value=String(config.termicaBaud||9600);detectarPortas(false);
   $("logoPrev").innerHTML=logo?`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`:MARK;$("configOverlay").classList.add("open")}
 function closeConfig(){$("configOverlay").classList.remove("open");applyPrefs()}
 async function setLogo(e){const f=e.target.files[0];if(!f)return;logo=await compress(f,240);localStorage.setItem("os_logo",logo);
@@ -1350,7 +1352,7 @@ function saveConfig(){config.nome=$("c_nome").value.trim()||"Minha Assistência"
   config.theme=cfgDraft.theme;config.accent=cfgDraft.accent;config.vibrate=cfgDraft.vibrate;
   config.garantiaPadrao=parseInt($("c_gar").value)||90;config.minPadrao=parseInt($("c_min").value)||2;
   config.msgs=config.msgs||{};config.msgs.pronto=$("c_msg_pronto").value.trim();
-  config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;
+  config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;config.termicaBaud=parseInt($("c_tbaud").value)||9600;
   config.precos=tbDraft.map(t=>({servico:String(t.servico||"").trim(),modelo:String(t.modelo||"").trim(),valor:+t.valor||0})).filter(t=>t.servico||t.modelo);
   config.pix=$("c_pix").value.trim();config.termos=$("c_termos").value.trim();config.imprimirEntrada=$("c_impent").checked;config.diasRetirada=Math.max(1,parseInt($("c_diasret").value)||7);
   config.garantias=garDraft.map(g=>({nome:String(g.nome||"").trim(),dias:Math.max(0,parseInt(g.dias)||0)})).filter(g=>g.nome);

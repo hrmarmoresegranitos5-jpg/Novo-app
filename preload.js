@@ -12,5 +12,5 @@ contextBridge.exposeInMainWorld('desktop', {
   backupSalvar: (json) => ipcRenderer.invoke('backup-salvar', { json }),
   backupAbrirPasta: () => ipcRenderer.invoke('backup-abrir-pasta'),
   termicaPortas: () => ipcRenderer.invoke('termica-portas'),
-  termicaImprimir: (porta, dados) => ipcRenderer.invoke('termica-imprimir', { porta, dados })
+  termicaImprimir: (porta, dados, baud) => ipcRenderer.invoke('termica-imprimir', { porta, dados, baud })
 });
