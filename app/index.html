@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#060a10">
-<title>OS • Assistência</title>
+<title>Sistema de Ordens de Serviço</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5.1.0/index.css">
 <meta name="mobile-web-app-capable" content="yes">
@@ -406,7 +406,7 @@
     <div class="hdr">
       <div class="logo" id="hdrLogo"></div>
       <div class="tt"><h1 id="shopName">Minha Assistência</h1>
-        <div class="sub"><span class="dot"></span> <span id="hdrSub">Sistema de OS</span></div></div>
+        <div class="sub"><span class="dot"></span> <span id="hdrSub">Ordens de serviço</span></div></div>
       <div class="spacer"></div>
       <button class="icon-btn" id="cfgBtn" onclick="openConfig()"></button>
     </div>
@@ -433,7 +433,7 @@
     <button class="fab" id="fab" onclick="fabAction()"></button>
 
     <div class="nav">
-      <button id="nav-os" class="on" onclick="setView('os')"><span class="ni" data-i="clipboard"></span>OS</button>
+      <button id="nav-os" class="on" onclick="setView('os')"><span class="ni" data-i="clipboard"></span>Ordens</button>
       <button id="nav-estoque" onclick="setView('estoque')"><span class="ni" data-i="box"></span>Estoque</button>
       <button id="nav-caixa" onclick="setView('caixa')"><span class="ni" data-i="wallet"></span>Caixa</button>
     </div>
@@ -443,7 +443,7 @@
 
   <!-- OS FORM -->
   <div class="overlay" id="formOverlay"><div class="sheet"><div class="grip"></div>
-    <div class="sheet-head"><button class="icon-btn" onclick="closeForm()">✕</button><h2 id="formTitle">Nova OS</h2></div>
+    <div class="sheet-head"><button class="icon-btn" onclick="closeForm()">✕</button><h2 id="formTitle">Nova ordem</h2></div>
     <div class="sheet-body">
       <div class="sec-title">Cliente</div>
       <div class="field"><label>Nome do cliente</label><input id="f_cliente" placeholder="Ex: João da Silva"></div>
@@ -469,7 +469,7 @@
 
   <!-- DETAIL -->
   <div class="overlay" id="detailOverlay"><div class="sheet"><div class="grip"></div>
-    <div class="sheet-head"><button class="icon-btn" onclick="closeDetail()">✕</button><h2>Detalhes da OS</h2>
+    <div class="sheet-head"><button class="icon-btn" onclick="closeDetail()">✕</button><h2>Detalhes da ordem</h2>
       <button class="icon-btn no-print" id="detEditBtn" onclick="editById(currentId)"></button></div>
     <div class="sheet-body" id="detailBody"></div></div></div>
 
@@ -658,7 +658,7 @@ function paintStatic(){
   $("si1").innerHTML=ic("search");$("si2").innerHTML=ic("search");
   document.querySelectorAll(".nav .ni").forEach(el=>el.innerHTML=ic(el.dataset.i));
   document.querySelectorAll(".side .sni").forEach(el=>el.innerHTML=ic(el.dataset.i));
-  $("sideCta").innerHTML=ic("plus")+" Nova OS";
+  $("sideCta").innerHTML=ic("plus")+" Nova ordem";
   $("saveOsBtn").innerHTML=ic("save")+" Salvar OS";
   $("pcCamBtn").innerHTML=ic("camera")+" Câmera";$("pcGalBtn").innerHTML=ic("image")+" Galeria";
 }
@@ -667,8 +667,8 @@ function paintStatic(){
 function setView(v){view=v;vib(8);
   ["os","estoque","caixa"].forEach(x=>{$("view"+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle("on",x===v);
     $("nav-"+x).classList.toggle("on",x===v);if($("side-"+x))$("side-"+x).classList.toggle("on",x===v)});
-  $("hdrSub").textContent={os:"Sistema de OS",estoque:"Estoque de peças",caixa:"Controle de caixa"}[v];
-  const cta={os:"Nova OS",estoque:"Nova peça",caixa:"Lançar"}[v];
+  $("hdrSub").textContent={os:"Ordens de serviço",estoque:"Estoque de peças",caixa:"Controle de caixa"}[v];
+  const cta={os:"Nova ordem",estoque:"Nova peça",caixa:"Lançar"}[v];
   $("fab").innerHTML=ic("plus")+" "+cta;if($("sideCta"))$("sideCta").innerHTML=ic("plus")+" "+cta;
   window.scrollTo(0,0)}
 function fabAction(){if(view==="os")openForm();else if(view==="estoque")openPc();else openMv()}
@@ -699,7 +699,7 @@ function render(){renderHero();
   const q=$("searchInput").value.toLowerCase().trim();let list=allOS;
   if(activeFilter!=="todos")list=list.filter(o=>o.status===activeFilter);
   if(q)list=list.filter(o=>[o.cliente,o.marca,o.modelo,o.imei,o.defeito].join(" ").toLowerCase().includes(q));
-  if(!list.length){$("osList").innerHTML=`<div class="empty"><div class="em">${ic("inbox")}</div>${allOS.length?'Nada encontrado.':'Nenhuma OS ainda.<br>Toque em <b>Nova OS</b>.'}</div>`;return}
+  if(!list.length){$("osList").innerHTML=`<div class="empty"><div class="em">${ic("inbox")}</div>${allOS.length?'Nada encontrado.':'Nenhuma ordem ainda.<br>Toque em <b>Nova ordem</b>.'}</div>`;return}
   $("osList").innerHTML=list.map((o,i)=>{const s=statusObj(o.status),w=warrantyInfo(o);
     return `<div class="os-card" onclick="openDetail('${o.id}')" style="animation-delay:${Math.min(i*0.03,0.35)}s"><div class="accent ${o.status==="conserto"?"a-conserto":""}" style="background:${ACCENT[o.status]}"></div>
       <div class="thumb">${o.fotos&&o.fotos[0]?`<img src="${o.fotos[0]}">`:ic("phone")}</div>
@@ -721,13 +721,13 @@ function renderPhotos(){$("photoList").innerHTML=formPhotos.map((p,i)=>`<div cla
   +`<div class="add-photo" onclick="$('photoGalInput').click()" title="Galeria">${ic("image")}</div>`}
 async function addPhoto(e){const f=e.target.files[0];if(!f)return;formPhotos.push(await compress(f,1000));renderPhotos();e.target.value=""}
 function delPhoto(i){formPhotos.splice(i,1);renderPhotos()}
-function openForm(){editId=null;formPhotos=[];formChecks={};formStatus="orcamento";vib(10);$("formTitle").textContent="Nova OS";
+function openForm(){editId=null;formPhotos=[];formChecks={};formStatus="orcamento";vib(10);$("formTitle").textContent="Nova ordem";
   ["f_cliente","f_fone","f_marca","f_modelo","f_imei","f_senha","f_defeito","f_valor"].forEach(id=>$(id).value="");
   $("f_garantia").value=config.garantiaPadrao||90;buildChecklist();buildStatusGrid("orcamento");renderPhotos();$("formOverlay").classList.add("open")}
 function closeForm(){$("formOverlay").classList.remove("open")}
 function editById(id){const o=allOS.find(x=>x.id===id);if(!o)return;closeDetail();
   editId=o.id;formPhotos=[...(o.fotos||[])];formChecks={...(o.checks||{})};formStatus=o.status;
-  $("formTitle").textContent="Editar OS #"+String(o.num).padStart(3,'0');
+  $("formTitle").textContent="Editar ordem #"+String(o.num).padStart(3,'0');
   $("f_cliente").value=o.cliente||"";$("f_fone").value=o.fone||"";$("f_marca").value=o.marca||"";$("f_modelo").value=o.modelo||"";
   $("f_imei").value=o.imei||"";$("f_senha").value=o.senha||"";$("f_defeito").value=o.defeito||"";$("f_valor").value=o.valor||"";$("f_garantia").value=o.garantia||90;
   buildChecklist();buildStatusGrid(o.status);renderPhotos();$("formOverlay").classList.add("open")}
@@ -757,7 +757,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
       <div class="stepper"><div class="fill" style="width:${fillW}%"></div>${steps}</div></div>
     <div class="dv-block no-print"><h3>Mudar status</h3><div class="status-grid">${STATUSES.map(st=>`<div class="status-opt ${o.status===st.k?'sel':''}" onclick="quickStatus('${o.id}','${st.k}')">${ic(st.i)}${st.t}</div>`).join("")}</div></div>
     <div class="dv-block"><h3>Dados</h3>
-      <div class="kv"><span class="k">OS</span><span class="v">#${String(o.num).padStart(3,'0')}</span></div>
+      <div class="kv"><span class="k">Nº</span><span class="v">#${String(o.num).padStart(3,'0')}</span></div>
       <div class="kv"><span class="k">Aberta em</span><span class="v">${fmtDate(o.criadoTs)}</span></div>
       ${o.status!=="entregue"?`<div class="kv"><span class="k">Na loja</span><span class="v">${daysIn(o.criadoTs)===0?"hoje":daysIn(o.criadoTs)+" dia(s)"}</span></div>`:""}
       <div class="kv"><span class="k">WhatsApp</span><span class="v">${o.fone||"—"}</span></div>
@@ -784,7 +784,7 @@ async function quickStatus(id,k){const o=allOS.find(x=>x.id===id);const was=o.st
   await put("os",o);await load();openDetail(id);if(k==="entregue"&&was!=="entregue")confetti();toast("Status: "+statusObj(k).t)}
 async function delOS(id){if(!confirm("Excluir esta OS? Não dá pra desfazer."))return;await del("os",id);closeDetail();await load();toast("OS excluída")}
 async function lancarCaixa(id){const o=allOS.find(x=>x.id===id);if(!o)return;if(movs.some(m=>m.osId===o.id)){toast("Essa OS já foi lançada");return}
-  await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`OS #${String(o.num).padStart(3,'0')} — ${o.cliente}`,valor:+o.valor||0,cat:"Serviço",ts:Date.now(),osId:o.id});
+  await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`Ordem #${String(o.num).padStart(3,'0')} — ${o.cliente}`,valor:+o.valor||0,cat:"Serviço",ts:Date.now(),osId:o.id});
   vib(20);await load();openDetail(id);toast("Lançado no caixa ✓")}
 
 /* ---------- Tracking link ---------- */
@@ -946,7 +946,7 @@ function renderTracking(code){let p;try{p=JSON.parse(decodeURIComponent(atob(cod
 
 /* ---------- Init ---------- */
 (async()=>{const h=location.hash;if(h.startsWith("#t=")){$("app").style.display="none";renderTracking(h.slice(3));return}
-  applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova OS";await openDB();applyBrand();await load()})();
+  applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";await openDB();applyBrand();await load()})();
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t="))location.reload()});
 </script>
 </body>
