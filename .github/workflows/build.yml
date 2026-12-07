@@ -31,8 +31,16 @@ jobs:
           name: ConectCell-Windows-Installer
           path: dist/*.exe
 
-      - name: Criar Release com o .exe (quando criar uma tag v*)
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publicar Release pública com o instalador
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v1.0.0
+          name: Conect Cell — Instalador para Windows
+          body: |
+            ## Conect Cell — Sistema de OS
+
+            Baixe o instalador do Windows abaixo (**.exe**) e execute para instalar.
+
+            - Abre em janela própria, com ícone na área de trabalho
+            - Funciona offline, dados salvos no computador
           files: dist/*.exe
