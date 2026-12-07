@@ -1,8 +1,8 @@
 {
   "name": "conectcell-os",
   "productName": "Conect Cell",
-  "version": "1.0.8",
-  "description": "Sistema de Ordem de Servi\u00e7o para assist\u00eancia t\u00e9cnica de celulares",
+  "version": "1.0.9",
+  "description": "Sistema de Ordem de Serviço para assistência técnica de celulares",
   "main": "main.js",
   "author": "Conect Cell",
   "license": "UNLICENSED",
@@ -37,12 +37,14 @@
       "icon": "build/icon.ico"
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "allowElevation": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Conect Cell"
+      "shortcutName": "Conect Cell",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     },
     "publish": [
       {

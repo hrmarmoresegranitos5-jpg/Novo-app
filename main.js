@@ -98,6 +98,7 @@ function createWindow() {
   });
 
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.webContents.on('did-finish-load', avisarTela);
 
   // Se a tela travar ou fechar sozinha, recarrega em vez de ficar preta.
   win.webContents.on('render-process-gone', () => {
@@ -120,35 +121,61 @@ function createWindow() {
   Menu.setApplicationMenu(null);
 }
 
-// Atualização automática: baixa sozinho e SÓ instala quando o PC
-// estiver ocioso por pelo menos 5 minutos (nunca interrompe o uso).
-const IDLE_SECONDS = 5 * 60;      // 5 minutos sem atividade
-const CHECK_EVERY = 30 * 60 * 1000; // procura atualização a cada 30 min
+// ---------- Atualização automática ----------
+// Baixa sozinho em segundo plano. Quando a versão nova está pronta:
+//  - aparece o botão "Atualizar agora" nas Configurações (instala e reabre o app);
+//  - ou instala sozinho quando o PC fica parado 5 min ou quando o app é fechado.
+const IDLE_SECONDS = 5 * 60;
+const CHECK_EVERY = 30 * 60 * 1000;
+let updater = null;
+let estadoAtualizacao = { status: 'nenhuma', versao: '', progresso: 0, erro: '' };
+
+function logAtualizacao(msg) {
+  try {
+    const arq = path.join(app.getPath('userData'), 'atualizacao.log');
+    try { if (fs.statSync(arq).size > 200 * 1024) fs.writeFileSync(arq, ''); } catch (e) {}
+    fs.appendFileSync(arq, new Date().toISOString() + '  v' + app.getVersion() + '  ' + msg + '\n');
+  } catch (e) {}
+}
+function avisarTela() {
+  try { if (win && !win.isDestroyed()) win.webContents.send('atualizacao', estadoAtualizacao); } catch (e) {}
+}
+function setEstado(parcial) { estadoAtualizacao = { ...estadoAtualizacao, ...parcial }; avisarTela(); }
+
+ipcMain.handle('app-versao', () => app.getVersion());
+ipcMain.handle('atualizacao-estado', () => estadoAtualizacao);
+ipcMain.handle('atualizacao-verificar', () => { try { if (updater) updater.checkForUpdates(); } catch (e) {} return estadoAtualizacao; });
+ipcMain.handle('atualizacao-instalar', () => {
+  if (!updater || estadoAtualizacao.status !== 'pronta') return { ok: false };
+  logAtualizacao('instalar agora (botão) -> ' + estadoAtualizacao.versao);
+  setImmediate(() => { try { updater.quitAndInstall(true, true); } catch (e) { logAtualizacao('erro quitAndInstall: ' + e); } });
+  return { ok: true };
+});
 
 function setupAutoUpdate() {
   if (!app.isPackaged) return; // só no app instalado
-  let updater;
-  try {
-    updater = require('electron-updater').autoUpdater;
-  } catch (e) {
-    return;
-  }
+  try { updater = require('electron-updater').autoUpdater; } catch (e) { return; }
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true; // também instala ao fechar o app
-  let ready = false;
+  updater.logger = { info: m => logAtualizacao('info ' + m), warn: m => logAtualizacao('aviso ' + m), error: m => logAtualizacao('erro ' + m), debug: () => {} };
 
-  updater.on('update-downloaded', () => { ready = true; });
-  updater.on('error', () => { /* silencioso: tenta de novo depois */ });
+  updater.on('checking-for-update', () => { if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'verificando' }); });
+  updater.on('update-not-available', () => { if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'nenhuma' }); });
+  updater.on('update-available', i => { logAtualizacao('disponível ' + (i && i.version)); setEstado({ status: 'baixando', versao: (i && i.version) || '', progresso: 0 }); });
+  updater.on('download-progress', p => setEstado({ status: 'baixando', progresso: Math.round((p && p.percent) || 0) }));
+  updater.on('update-downloaded', i => { logAtualizacao('baixada ' + (i && i.version)); setEstado({ status: 'pronta', versao: (i && i.version) || estadoAtualizacao.versao, progresso: 100 }); });
+  updater.on('error', e => { logAtualizacao('erro ' + (e && e.message || e)); if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'erro', erro: String(e && e.message || e) }); });
 
   const check = () => { try { updater.checkForUpdates(); } catch (e) {} };
-  check();
+  setTimeout(check, 5000);
   setInterval(check, CHECK_EVERY);
 
-  // A cada minuto: se há update pronto E o computador está ocioso >= 5 min, instala e reinicia.
+  // Se o PC ficar parado 5 min com a atualização pronta, instala em silêncio e reabre.
   setInterval(() => {
     try {
-      if (ready && powerMonitor.getSystemIdleTime() >= IDLE_SECONDS) {
-        updater.quitAndInstall(false, true);
+      if (estadoAtualizacao.status === 'pronta' && powerMonitor.getSystemIdleTime() >= IDLE_SECONDS) {
+        logAtualizacao('instalando (PC ocioso) -> ' + estadoAtualizacao.versao);
+        updater.quitAndInstall(true, true);
       }
     } catch (e) {}
   }, 60 * 1000);

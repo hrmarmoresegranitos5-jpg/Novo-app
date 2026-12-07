@@ -197,6 +197,13 @@
   .gar-row input{background:var(--surface);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;min-width:0}
   .gar-row .gn{flex:1}.gar-row .gd{width:86px;text-align:center}
   .gar-row .gx{border:0;background:var(--surface2);color:var(--muted);width:40px;height:42px;border-radius:12px;cursor:pointer;font-size:16px;flex:none}
+  .upd-box{display:none;align-items:center;gap:12px;padding:14px;border-radius:16px;margin:4px 0 6px;background:var(--grad-soft);border:1px solid var(--b2)}
+  .upd-box.on{display:flex}
+  .upd-box .ut{flex:1;font-size:13.5px;line-height:1.35}.upd-box .ut b{display:block;font-size:14.5px}
+  .upd-box .btn{width:auto;padding:11px 16px;margin:0;white-space:nowrap}
+  .upd-dot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 2px var(--bg2);display:none}
+  .upd-dot.on{display:block}
+  .app-ver{text-align:center;font-size:12px;color:var(--faint,#6e7d8c);margin:18px 0 4px}
   .hint{font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.45}
   .sheet{background:var(--bg2);width:100%;max-width:640px;max-height:95vh;overflow-y:auto;border-radius:26px 26px 0 0;
     border-top:1px solid var(--line);animation:up .28s cubic-bezier(.2,.85,.2,1);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -391,11 +398,11 @@
       display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 24px rgba(47,128,255,.42);margin:10px 0 9px;transition:.15s}
     .side-cta:hover{transform:translateY(-1px)}.side-cta .ic-svg{width:18px;height:18px}
     .side-nav{display:flex;flex-direction:column;gap:5px;flex:1}
-    .side-item{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:13px;color:var(--muted);font-weight:600;font-size:14.5px;transition:.12s;text-align:left}
+    .side-item{background:transparent;border:1px solid transparent;cursor:pointer;font-family:inherit;width:100%;display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:13px;color:var(--muted);font-weight:600;font-size:14.5px;transition:.12s;text-align:left}
     .side-item .sni{display:grid;color:currentColor}.side-item .sni .ic-svg{width:20px;height:20px}
     .side-item:hover{background:var(--surface);color:var(--txt)}
     .side-item.on{background:var(--grad-soft);color:#fff;border:1px solid var(--line2)}
-    .side-set{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:13px;color:var(--muted);font-weight:600;font-size:14px;transition:.12s;text-align:left}
+    .side-set{background:transparent;border:1px solid transparent;cursor:pointer;font-family:inherit;width:100%;display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:13px;color:var(--muted);font-weight:600;font-size:14px;transition:.12s;text-align:left}
     .side-set .sni{display:grid}.side-set .sni .ic-svg{width:19px;height:19px}
     .side-set:hover{background:var(--surface);color:var(--txt)}
     .wrap{margin-left:250px;max-width:1180px;padding:32px 44px}
@@ -535,6 +542,8 @@
   <div class="overlay" id="configOverlay"><div class="sheet"><div class="grip"></div>
     <div class="sheet-head"><button class="icon-btn" onclick="closeConfig()">✕</button><h2>Configurações</h2></div>
     <div class="sheet-body">
+      <div class="upd-box" id="updBox"><div class="ut"><b id="updTit">Nova versão pronta</b><span id="updSub">Instala em segundos e o sistema abre de novo.</span></div>
+        <button class="btn" id="updBtn" onclick="instalarAtualizacao()">Atualizar agora</button></div>
       <div class="sec-title">Marca da loja</div>
       <div class="logo-up"><div class="prev" id="logoPrev"></div>
         <label class="btn btn-ghost" style="flex:1">Enviar logo<input type="file" accept="image/*" style="display:none" onchange="setLogo(event)"></label></div>
@@ -573,6 +582,7 @@
       <div class="sec-title">Dados</div>
       <button class="btn btn-ghost" onclick="exportData()" style="margin-bottom:9px">Backup (JSON)</button>
       <label class="btn btn-ghost">Importar backup<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+      <div class="app-ver" id="appVer"></div>
     </div></div></div>
 
   <div class="pdfv" id="pdfView">
@@ -886,11 +896,15 @@ async function lancarCaixa(id){const o=allOS.find(x=>x.id===id);if(!o)return;if(
 
 /* ---------- Tracking link ---------- */
 function trackLink(o){const p={s:config.nome,f:(config.fone||"").replace(/\D/g,""),c:o.cliente,d:[o.marca,o.modelo].filter(Boolean).join(" "),st:o.status,v:o.valor,n:o.num,g:o.garantia,e:o.entregaTs||0,li:(logo&&logo.length<3000)?logo:""};
-  const base=(config.trackBase||"").trim();
-  const origin=base?base.replace(/[#?].*$/,"").replace(/\/+$/,"")+"/":(location.origin+location.pathname);
-  return origin+"#t="+btoa(encodeURIComponent(JSON.stringify(p)))}
+  const origin=siteRastreio().replace(/[#?].*$/,"").replace(/\/index\.html$/,"").replace(/\/+$/,"")+"/";
+  delete p.li;// sem logo: link curto
+  const u8=new TextEncoder().encode(JSON.stringify(p));let bin="";u8.forEach(c=>bin+=String.fromCharCode(c));
+  return origin+"#r="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function waNumero(o){const f=(o.fone||"").replace(/\D/g,"");return f?(f.length<=11?"55"+f:f):""}
-const temSiteRastreio=()=>/^https?:\/\//i.test((config.trackBase||"").trim());
+// Página pública de acompanhamento (GitHub Pages do próprio sistema). Os dados vão no próprio link.
+const SITE_RASTREIO_PADRAO="https://hrmarmoresegranitos5-jpg.github.io/Novo-app/app/";
+const siteRastreio=()=>{const b=(config.trackBase||"").trim();if(/^https?:\/\//i.test(b))return b;if(/^https?:$/.test(location.protocol))return location.origin+location.pathname;return SITE_RASTREIO_PADRAO};
+const temSiteRastreio=()=>true;
 let waO=null,waTipo="";
 function msgPadrao(o,st){const nome=(o.cliente||"").trim().split(/\s+/)[0]||"cliente",loja=config.nome||"a assistência",dev=[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho";
   const num=String(o.num).padStart(3,"0"),oi=`Olá, ${nome}! Aqui é da ${loja}.`;
@@ -905,7 +919,7 @@ function msgPadrao(o,st){const nome=(o.cliente||"").trim().split(/\s+/)[0]||"cli
   }[st]||oi}
 function sendWhats(id){const o=allOS.find(x=>x.id===id);if(!o)return;waO=o;waTipo=o.status;vib(10);
   const site=temSiteRastreio();$("waLink").checked=site;$("waLink").disabled=!site;$("waLinkRow").style.opacity=site?"1":".5";
-  $("waLinkHint").textContent=site?"O cliente recebe um link para acompanhar o conserto.":"Para mandar o link de acompanhamento, preencha \"Site do sistema online\" nas Configurações.";
+  $("waLinkHint").textContent="O cliente abre o link no celular e vê o andamento do conserto.";
   $("waGo").innerHTML=ic("wa")+(o.fone?" Abrir no WhatsApp":" Abrir no WhatsApp (sem número)");
   pintarWaTipos();$("waTxt").value=msgPadrao(o,waTipo);montarWa(true);$("waOverlay").classList.add("open")}
 function pintarWaTipos(){$("waTypes").innerHTML=STATUSES.map(st=>`<div class="status-opt ${waTipo===st.k?'sel':''}" onclick="trocarWaTipo('${st.k}')">${ic(st.i)}${st.t}</div>`).join("")}
@@ -1262,7 +1276,9 @@ function confetti(){const cols=["#2f80ff","#13d1e6","#17cf86","#ffab2e","#9b6bff
     document.body.appendChild(c);setTimeout(()=>c.remove(),(dur+delay)*1000)}}
 
 /* ---------- Tracking view ---------- */
-function renderTracking(code){let p;try{p=JSON.parse(decodeURIComponent(atob(code)))}catch(e){$("track").innerHTML='<div class="tk-top"><div class="tk-shop">Link inválido</div></div>';$("track").classList.add("on");return}
+function lerRastreio(h){if(h.startsWith("#r=")){let b=h.slice(3).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const bin=atob(b),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u8))}
+  return JSON.parse(decodeURIComponent(atob(h.slice(3))))}
+function renderTracking(code){let p;try{p=lerRastreio(code)}catch(e){$("track").innerHTML='<div class="tk-top"><div class="tk-shop">Link inválido</div></div>';$("track").classList.add("on");return}
   const idx=STATUSES.findIndex(s=>s.k===p.st),pct=Math.round(idx/(STATUSES.length-1)*100),R=66,C=2*Math.PI*R,off=C*(1-pct/100);
   const steps=STATUSES.map((s,i)=>{const cls=i<idx?'done':i===idx?'done cur':'pend';
     const desc={orcamento:"Aparelho recebido, orçamento enviado",aprovado:"Serviço autorizado pelo cliente",conserto:"Reparo em andamento",pronto:"Pronto para retirada",entregue:"Entregue ao cliente"}[s.k];
@@ -1285,11 +1301,27 @@ function renderTracking(code){let p;try{p=JSON.parse(decodeURIComponent(atob(cod
   $("track").classList.add("on");
   requestAnimationFrame(()=>setTimeout(()=>{const r=$("ring");if(r){r.style.transition="stroke-dashoffset 1.1s cubic-bezier(.3,.8,.3,1)";r.style.strokeDashoffset=off}},200))}
 
+/* ---------- Atualização (botão nas Configurações) ---------- */
+let estadoAtu={status:"nenhuma"};
+function pintarAtualizacao(e){estadoAtu=e||estadoAtu;const pronta=estadoAtu.status==="pronta";
+  const box=$("updBox");if(box){box.classList.toggle("on",pronta);$("updTit").textContent="Nova versão "+(estadoAtu.versao||"")+" pronta";}
+  document.querySelectorAll(".upd-dot").forEach(d=>d.classList.toggle("on",pronta))}
+async function instalarAtualizacao(){if(!(window.desktop&&window.desktop.atualizacaoInstalar))return;
+  const b=$("updBtn");b.disabled=true;b.textContent="Atualizando…";$("updSub").textContent="O sistema vai fechar e abrir de novo sozinho.";
+  try{const r=await window.desktop.atualizacaoInstalar();if(!r||!r.ok){b.disabled=false;b.textContent="Atualizar agora";toast("Atualização ainda não está pronta")}}catch(e){b.disabled=false;b.textContent="Atualizar agora"}}
+async function iniciarAtualizacao(){const d=window.desktop;if(!d||!d.appVersao)return;
+  try{const v=await d.appVersao();if($("appVer"))$("appVer").textContent="Conect Cell · versão "+v;
+    const antes=localStorage.getItem("os_versao");if(antes&&antes!==v)setTimeout(()=>toast("Sistema atualizado para a versão "+v+" ✓"),900);
+    localStorage.setItem("os_versao",v)}catch(e){}
+  [$("cfgBtn"),document.querySelector(".side-set")].filter(Boolean).forEach(el=>{if(!el.querySelector(".upd-dot")){el.style.position=el.style.position||"relative";const dot=document.createElement("span");dot.className="upd-dot";el.appendChild(dot)}});
+  try{d.onAtualizacao(pintarAtualizacao);pintarAtualizacao(await d.atualizacaoEstado())}catch(e){}}
+
 /* ---------- Init ---------- */
-(async()=>{const h=location.hash;if(h.startsWith("#t=")){$("app").style.display="none";renderTracking(h.slice(3));return}
+(async()=>{const h=location.hash;if(h.startsWith("#t=")||h.startsWith("#r=")){$("app").style.display="none";renderTracking(h);return}
   applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";applyBrand();
-  try{await openDB();await load()}catch(e){console.error(e);telaErroDados()}})();
-window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t="))location.reload()});
+  try{await openDB();await load()}catch(e){console.error(e);telaErroDados()}
+  iniciarAtualizacao()})();
+window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t=")||location.hash.startsWith("#r="))location.reload()});
 </script>
 </body>
 </html>
