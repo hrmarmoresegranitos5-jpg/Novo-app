@@ -56,6 +56,7 @@
     color:var(--txt);border:1px solid var(--line);transition:.15s;position:relative;z-index:1;font-size:17px}
   .icon-btn .ic-svg{width:19px;height:19px}
   .icon-btn:active{transform:scale(.92)}
+  .icon-btn.is-dono{background:var(--grad);color:#fff}
 
   .wrap{padding:18px;max-width:640px;margin:0 auto}
   .view{display:none}.view.on{display:block;animation:fade .25s ease}
@@ -517,6 +518,7 @@
       <div class="tt"><h1 id="shopName">Minha Assistência</h1>
         <div class="sub"><span class="dot"></span> <span id="hdrSub">Ordens de serviço</span></div></div>
       <div class="spacer"></div>
+      <button class="icon-btn" id="userBtn" onclick="trocarUsuario()"></button>
       <button class="icon-btn so-dono" id="cfgBtn" onclick="openConfig()"></button>
     </div>
 
@@ -738,7 +740,7 @@
       <button class="btn btn-ok" onclick="salvarPagamento()">Registrar no caixa</button></div></div></div>
 
   <div id="lockScreen"><div class="lk">
-    <div class="lk-logo" id="lockLogo"></div><h2 id="lockName"></h2><p>Quem está usando o sistema?</p>
+    <div class="lk-logo" id="lockLogo"></div><h2 id="lockName"></h2><p id="lockSub">Digite a senha do dono</p>
     <div id="lockChoice">
       <button class="lk-op" onclick="travaDono()"><span id="lkIc1"></span><div><b>Dono</b><span>Acesso completo, com caixa e relatórios</span></div></button>
       <button class="lk-op" onclick="entrarComo('func')"><span id="lkIc2"></span><div><b>Funcionário</b><span>Ordens, estoque e pagamentos</span></div></button></div>
@@ -758,6 +760,7 @@
 <script>
 /* ---------- Icons ---------- */
 const ICON={
+ user:'<circle cx="12" cy="8" r="3.6"/><path d="M5.6 19.4a6.4 6.4 0 0 1 12.8 0"/>',
  clipboard:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.2 4.5h5.6V7a.6.6 0 0 1-.6.6H9.8A.6.6 0 0 1 9.2 7V4.5Z"/><path d="M8.6 11.5h6.8M8.6 15h4.6"/>',
  box:'<path d="M12 3.2 4.3 7.3v9.4L12 20.8l7.7-4.1V7.3L12 3.2Z"/><path d="M4.3 7.3 12 11.4l7.7-4.1"/><path d="M12 11.4v9.4"/>',
  wallet:'<rect x="3.3" y="6.3" width="17.4" height="13.4" rx="3"/><path d="M3.3 10.3h17.4"/><circle cx="16.3" cy="14.8" r="1.25" fill="currentColor" stroke="none"/>',
@@ -900,7 +903,7 @@ function initManifest(){try{
 
 /* ---------- Static icons ---------- */
 function paintStatic(){
-  $("cfgBtn").innerHTML=ic("gear");$("detEditBtn").innerHTML=ic("pencil");$("pcDelBtn").innerHTML=ic("trash");
+  $("cfgBtn").innerHTML=ic("gear");const _ub=$("userBtn");if(_ub)_ub.innerHTML=ic("user");$("detEditBtn").innerHTML=ic("pencil");$("pcDelBtn").innerHTML=ic("trash");
   $("si1").innerHTML=ic("search");$("si2").innerHTML=ic("search");
   document.querySelectorAll(".nav .ni").forEach(el=>el.innerHTML=ic(el.dataset.i));
   document.querySelectorAll(".side .sni").forEach(el=>el.innerHTML=ic(el.dataset.i));
@@ -1719,19 +1722,25 @@ async function hashPin(pin){const t="conectcell:"+pin;
   let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return "s"+h}
 function aplicarPerfil(){document.body.classList.toggle("func",!ehDono());
   if(!ehDono()&&view==="caixa")setView("os");
-  const u=$("userBadge");if(u)u.textContent=ehDono()?"Dono":"Funcionário"}
+  const u=$("userBadge");if(u)u.textContent=ehDono()?"Dono":"Funcionário";
+  const ub=$("userBtn");if(ub){ub.classList.toggle("is-dono",ehDono());ub.title=ehDono()?"Você é o dono — tocar para voltar a funcionário":"Entrar como dono"}}
 function mostrarTrava(){if(!config.pinDono){perfil="dono";aplicarPerfil();return false}
   $("lockPin").value="";$("lockErr").textContent="";$("lockPinBox").style.display="none";$("lockChoice").style.display="";
   $("lockName").textContent=config.nome||"";$("lockLogo").innerHTML=logo?`<img src="${logo}">`:MARK;
   $("lockScreen").classList.add("on");return true}
 function travaDono(){$("lockChoice").style.display="none";$("lockPinBox").style.display="";setTimeout(()=>$("lockPin").focus(),50)}
-function travaVoltar(){$("lockPinBox").style.display="none";$("lockChoice").style.display=""}
+function travaVoltar(){$("lockScreen").classList.remove("on");$("lockPinBox").style.display="none";$("lockChoice").style.display=""}
 async function travaEntrarDono(){const h=await hashPin($("lockPin").value.trim());
   if(h!==config.pinDono){$("lockErr").textContent="Senha incorreta";$("lockPin").select();vib(30);return}
   entrarComo("dono")}
 function entrarComo(p){perfil=p;sessionStorage.setItem("os_perfil",p);$("lockScreen").classList.remove("on");aplicarPerfil();render();renderPecas();vib(12);
   toast(p==="dono"?"Entrou como dono":"Entrou como funcionário");setTimeout(()=>mostrarResumoSeHoje(),350)}
-function trocarUsuario(){if(!config.pinDono){toast("Crie a senha do dono em Configurações › Acesso");return}sessionStorage.removeItem("os_perfil");mostrarTrava()}
+function trocarUsuario(){if(!config.pinDono){toast("Crie a senha do dono em Configurações › Acesso");return}
+  if(ehDono()){entrarComo("func");return}
+  $("lockPin").value="";$("lockErr").textContent="";
+  $("lockName").textContent=config.nome||"";$("lockLogo").innerHTML=logo?`<img src="${logo}">`:MARK;
+  $("lockChoice").style.display="none";$("lockPinBox").style.display="";
+  $("lockScreen").classList.add("on");setTimeout(()=>$("lockPin").focus(),60)}
 function soDono(acao){if(ehDono())return true;toast("Só o dono pode "+acao,true);return false}
 async function salvarPinDono(){const v=$("c_pin").value.trim();if(!v){toast("Digite a nova senha",true);return}
   if(!/^\d{4,8}$/.test(v)){toast("Use de 4 a 8 números",true);return}
@@ -1858,7 +1867,7 @@ async function iniciarAtualizacao(){const d=window.desktop;if(!d||!d.appVersao)r
   applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";applyBrand();
   try{await openDB();await load()}catch(e){console.error(e);telaErroDados()}
   $("lkIc1").innerHTML=ic("wallet");$("lkIc2").innerHTML=ic("wrench");
-  if(sessionStorage.getItem("os_perfil")){aplicarPerfil();mostrarResumoSeHoje()}else if(!mostrarTrava()){aplicarPerfil();mostrarResumoSeHoje()}
+  if(sessionStorage.getItem("os_perfil")){aplicarPerfil();mostrarResumoSeHoje()}else if(config.pinDono){perfil="func";aplicarPerfil();mostrarResumoSeHoje()}else{perfil="dono";aplicarPerfil();mostrarResumoSeHoje()}
   iniciarAtualizacao();agendarBackup(8000)})();
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t=")||location.hash.startsWith("#r="))location.reload()});
 </script>
