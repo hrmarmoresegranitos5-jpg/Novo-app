@@ -1,8 +1,8 @@
 {
   "name": "conectcell-os",
   "productName": "Conect Cell",
-  "version": "1.0.1",
-  "description": "Sistema de Ordem de Serviço para assistência técnica de celulares",
+  "version": "1.0.2",
+  "description": "Sistema de Ordem de Servi\u00e7o para assist\u00eancia t\u00e9cnica de celulares",
   "main": "main.js",
   "author": "Conect Cell",
   "license": "UNLICENSED",
@@ -21,9 +21,21 @@
   "build": {
     "appId": "com.conectcell.os",
     "productName": "Conect Cell",
-    "files": ["main.js", "preload.js", "app/**/*"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "target": ["nsis"], "icon": "build/icon.ico" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
@@ -33,7 +45,12 @@
       "shortcutName": "Conect Cell"
     },
     "publish": [
-      { "provider": "github", "owner": "hrmarmoresegranitos5-jpg", "repo": "Novo-app", "releaseType": "release" }
+      {
+        "provider": "github",
+        "owner": "hrmarmoresegranitos5-jpg",
+        "repo": "Novo-app",
+        "releaseType": "release"
+      }
     ]
   }
 }

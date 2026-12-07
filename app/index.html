@@ -138,6 +138,7 @@
   .pc-photobox img{width:100%;height:100%;object-fit:cover}
   .pc-photobox .ph-edit{position:absolute;bottom:10px;right:10px;background:rgba(6,10,16,.82);border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;color:var(--txt);display:flex;align-items:center;gap:6px}
   .pc-photobox .ph-edit .ic-svg{width:14px;height:14px}
+  .ph-actions{display:flex;gap:10px;margin:-6px 0 6px}.ph-actions .btn{padding:13px;font-size:15px}
 
   /* Caixa */
   .mv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:13px}
@@ -447,6 +448,7 @@
       <div class="sec-title">Fotos de entrada</div>
       <div class="photos" id="photoList"></div>
       <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="addPhoto(event)">
+      <input type="file" id="photoGalInput" accept="image/*" style="display:none" onchange="addPhoto(event)">
       <div class="sec-title">Checklist de testes</div><div id="checklist"></div>
       <div class="sec-title">Valores e status</div>
       <div class="row2"><div class="field"><label>Valor (R$)</label><input id="f_valor" type="number" inputmode="decimal" placeholder="0,00"></div>
@@ -466,8 +468,11 @@
     <div class="sheet-head"><button class="icon-btn" onclick="closePc()">✕</button><h2 id="pcTitle">Nova peça</h2>
       <button class="icon-btn" id="pcDelBtn" style="display:none" onclick="delPc()"></button></div>
     <div class="sheet-body">
-      <div class="pc-photobox" id="pcPhotoBox" onclick="$('pcPhotoInput').click()"></div>
+      <div class="pc-photobox" id="pcPhotoBox"></div>
+      <div class="ph-actions"><button type="button" class="btn btn-ghost" id="pcCamBtn" onclick="$('pcPhotoInput').click()"></button>
+        <button type="button" class="btn btn-ghost" id="pcGalBtn" onclick="$('pcGalInput').click()"></button></div>
       <input type="file" id="pcPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="setPcPhoto(event)">
+      <input type="file" id="pcGalInput" accept="image/*" style="display:none" onchange="setPcPhoto(event)">
       <div class="field"><label>Nome da peça</label><input id="p_nome" placeholder="Ex: Tela iPhone 11"></div>
       <div class="row2"><div class="field"><label>Quantidade</label><input id="p_qtd" type="number" inputmode="numeric" placeholder="0"></div>
         <div class="field"><label>Estoque mínimo</label><input id="p_min" type="number" inputmode="numeric" value="2"></div></div>
@@ -523,12 +528,7 @@
   <div class="toast" id="toast"></div>
   <div id="printArea"></div>
 
-<script>
-(function(){
-  if(!localStorage.getItem("os_cfg")) localStorage.setItem("os_cfg", JSON.stringify({nome:"Conect Cell",contato:"Pilao Arcado - BA",fone:"74998056773",trackBase:""}));
-  if(!localStorage.getItem("os_logo")) localStorage.setItem("os_logo", "data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232f80ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2313d1e6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M30.5%2016.2a10.3%2010.3%200%201%200%200%2015.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2230.8%22%20cy%3D%2224%22%20r%3D%222.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M34.8%2020.8a4.6%204.6%200%200%201%200%206.4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37.7%2018.4a8.4%208.4%200%200%201%200%2011.2%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.62%22/%3E%3C/svg%3E");
-})();
-</script>
+<script>(function(){if(!localStorage.getItem("os_cfg"))localStorage.setItem("os_cfg",JSON.stringify({nome:"Conect Cell",contato:"Pilao Arcado - BA",fone:"74998056773",trackBase:""}));if(!localStorage.getItem("os_logo"))localStorage.setItem("os_logo","data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232f80ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2313d1e6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M30.5%2016.2a10.3%2010.3%200%201%200%200%2015.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2230.8%22%20cy%3D%2224%22%20r%3D%222.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M34.8%2020.8a4.6%204.6%200%200%201%200%206.4%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M37.7%2018.4a8.4%208.4%200%200%201%200%2011.2%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.62%22/%3E%3C/svg%3E");})();</script>
 <script>
 /* ---------- Icons ---------- */
 const ICON={
@@ -554,7 +554,8 @@ const ICON={
  down:'<path d="M12 4.6v11M7 10.6l5 5 5-5"/>',
  up:'<path d="M12 19.4v-11M7 13.4l5-5 5 5"/>',
  inbox:'<path d="M4 13 6 5.5A2 2 0 0 1 8 4h8a2 2 0 0 1 2 1.5L20 13v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z"/><path d="M4 13h4l1.5 2.2h5L16 13h4"/>',
- bolt:'<path d="M13 3 5 13h5l-1 8 8-11h-5l1-7Z"/>'
+ bolt:'<path d="M13 3 5 13h5l-1 8 8-11h-5l1-7Z"/>',
+ image:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.6" cy="10" r="1.7"/><path d="M4.2 17.5 9 12.8l3.4 3.4 3-3 4.4 4.3"/>'
 };
 const ic=(n,extra)=>`<svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"${extra||""}>${ICON[n]||""}</svg>`;
 const MARK='<svg viewBox="0 0 24 24" fill="none"><rect x="6.2" y="2.6" width="11.6" height="18.8" rx="3" stroke="#fff" stroke-width="1.7"/><path d="M12.6 6.4 9.4 12h2.7l-.7 4.4 3.3-5.6h-2.7l.6-4.4Z" fill="#fff"/></svg>';
@@ -646,6 +647,7 @@ function paintStatic(){
   document.querySelectorAll(".side .sni").forEach(el=>el.innerHTML=ic(el.dataset.i));
   $("sideCta").innerHTML=ic("plus")+" Nova OS";
   $("saveOsBtn").innerHTML=ic("save")+" Salvar OS";
+  $("pcCamBtn").innerHTML=ic("camera")+" Câmera";$("pcGalBtn").innerHTML=ic("image")+" Galeria";
 }
 
 /* ---------- Views ---------- */
@@ -698,7 +700,9 @@ function buildChecklist(){$("checklist").innerHTML=CHECK_ITEMS.map(it=>{const v=
 function setCheck(it,v){formChecks[it]=formChecks[it]===v?"":v;vib(6);buildChecklist()}
 function buildStatusGrid(sel){$("statusGrid").innerHTML=STATUSES.map(s=>`<div class="status-opt ${sel===s.k?'sel':''}" onclick="pickStatus('${s.k}')">${ic(s.i)}${s.t}</div>`).join("")}
 function pickStatus(k){formStatus=k;vib(8);buildStatusGrid(k)}
-function renderPhotos(){$("photoList").innerHTML=formPhotos.map((p,i)=>`<div class="photo-wrap"><img class="photo" src="${p}"><div class="photo-del" onclick="delPhoto(${i})">✕</div></div>`).join("")+`<div class="add-photo" onclick="$('photoInput').click()">${ic("camera")}</div>`}
+function renderPhotos(){$("photoList").innerHTML=formPhotos.map((p,i)=>`<div class="photo-wrap"><img class="photo" src="${p}"><div class="photo-del" onclick="delPhoto(${i})">✕</div></div>`).join("")
+  +`<div class="add-photo" onclick="$('photoInput').click()" title="Câmera">${ic("camera")}</div>`
+  +`<div class="add-photo" onclick="$('photoGalInput').click()" title="Galeria">${ic("image")}</div>`}
 async function addPhoto(e){const f=e.target.files[0];if(!f)return;formPhotos.push(await compress(f,1000));renderPhotos();e.target.value=""}
 function delPhoto(i){formPhotos.splice(i,1);renderPhotos()}
 function openForm(){editId=null;formPhotos=[];formChecks={};formStatus="orcamento";vib(10);$("formTitle").textContent="Nova OS";
@@ -814,8 +818,8 @@ function renderPecas(){
       <div class="pc-right"><div class="pc-qtd" style="color:${isLow?'var(--danger)':'var(--txt)'}">${p.qtd||0}</div>
         ${isLow?'<div class="pc-low">repor</div>':'<div class="pc-un">un.</div>'}</div></div>`}).join("")}
 function renderPcPhotoBox(){$("pcPhotoBox").innerHTML=pcPhoto
-  ?`<img src="${pcPhoto}"><div class="ph-edit">${ic("camera")} Trocar</div>`
-  :`<div class="ph-ic">${ic("camera")}</div><div class="ph-t">Tirar foto da peça</div>`}
+  ?`<img src="${pcPhoto}">`
+  :`<div class="ph-ic">${ic("camera")}</div><div class="ph-t">Foto da peça</div>`}
 async function setPcPhoto(e){const f=e.target.files[0];if(!f)return;pcPhoto=await compress(f,600);renderPcPhotoBox();e.target.value=""}
 function openPc(id){pcEditId=(typeof id==="string")?id:null;const p=pcEditId?pecas.find(x=>x.id===pcEditId):null;vib(10);
   $("pcTitle").textContent=p?"Editar peça":"Nova peça";$("pcDelBtn").style.display=p?"grid":"none";
