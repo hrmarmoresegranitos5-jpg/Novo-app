@@ -175,6 +175,29 @@
 
   .overlay{position:fixed;inset:0;z-index:100;background:rgba(2,4,8,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
   .overlay.open{display:flex}
+  /* visualização do orçamento */
+  .pdfv{position:fixed;inset:0;z-index:400;background:#2a3038;display:none;flex-direction:column}
+  .pdfv.on{display:flex}
+  .pdfv-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#141a21;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+  .pdfv-bar .t{flex:1;min-width:140px;color:#e8eef6;font-weight:800;font-size:15px}
+  .pdfv-bar button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:#e8eef6;background:rgba(255,255,255,.09)}
+  .pdfv-bar button:hover{background:rgba(255,255,255,.16)}
+  .pdfv-bar button .ic-svg{width:17px;height:17px}
+  .pdfv-bar .pv-wa{background:var(--wa);color:#042b16}
+  .pdfv-bar .pv-main{background:var(--grad);color:#fff}
+  .pdfv-stage{flex:1;overflow:auto;padding:22px}
+  .pdfv-wrap{margin:0 auto;position:relative}
+  .pdfv-page{width:794px;height:1123px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45);transform-origin:top left;position:absolute;top:0;left:0}
+  .pdfv-page iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  .pdfv:fullscreen .pdfv-bar{background:#0d1116}
+  /* avisar cliente */
+  .wa-types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .wa-types .status-opt{flex:1 1 30%;padding:11px 8px;font-size:12.5px}
+  .gar-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .gar-row input{background:var(--surface);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;min-width:0}
+  .gar-row .gn{flex:1}.gar-row .gd{width:86px;text-align:center}
+  .gar-row .gx{border:0;background:var(--surface2);color:var(--muted);width:40px;height:42px;border-radius:12px;cursor:pointer;font-size:16px;flex:none}
+  .hint{font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.45}
   .sheet{background:var(--bg2);width:100%;max-width:640px;max-height:95vh;overflow-y:auto;border-radius:26px 26px 0 0;
     border-top:1px solid var(--line);animation:up .28s cubic-bezier(.2,.85,.2,1);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -464,7 +487,9 @@
       <div class="sec-title">Checklist de testes</div><div id="checklist"></div>
       <div class="sec-title">Valores e status</div>
       <div class="row2"><div class="field"><label>Valor (R$)</label><input id="f_valor" type="number" inputmode="decimal" placeholder="0,00"></div>
-        <div class="field"><label>Garantia (dias)</label><input id="f_garantia" type="number" inputmode="numeric" value="90"></div></div>
+        <div class="field"><label>Tipo de serviço</label><select id="f_servico" onchange="pickServico()"></select></div></div>
+      <div class="field"><label>Garantia (dias)</label><input id="f_garantia" type="number" inputmode="numeric" min="0" value="90" oninput="garHint()"></div>
+      <div class="hint" id="f_gar_hint">Preenchida pelo tipo de serviço. Use 0 para serviço sem garantia.</div>
       <div class="field"><label>Status</label><div class="status-grid" id="statusGrid"></div></div>
       <button class="btn" id="saveOsBtn" onclick="saveOS()">Salvar OS</button>
     </div></div></div>
@@ -522,6 +547,11 @@
       <div class="field"><label>Tema</label><div class="seg" id="themeSeg"></div></div>
       <div class="field"><label>Cor de destaque</label><div class="accent-row" id="accentRow"></div></div>
 
+      <div class="sec-title">Garantia por tipo de serviço</div>
+      <div class="hint" style="margin-top:0">Escolha o tipo de serviço na ordem e a garantia é preenchida sozinha. Coloque 0 dias nos serviços que não têm garantia.</div>
+      <div id="garList"></div>
+      <button type="button" class="btn btn-ghost" onclick="addGarRow()" style="margin-bottom:6px">+ Adicionar tipo de serviço</button>
+
       <div class="sec-title">Preferências</div>
       <div class="row2">
         <div class="field"><label>Garantia padrão (dias)</label><input id="c_gar" type="number" inputmode="numeric" placeholder="90"></div>
@@ -529,7 +559,7 @@
       <div class="field"><label>Vibração ao tocar</label><div class="seg" id="vibSeg"></div></div>
 
       <div class="sec-title">Mensagem do WhatsApp (pronto)</div>
-      <div class="field"><label>Variáveis: {cliente} {aparelho} {valor} {loja} {garantia}</label><textarea id="c_msg_pronto" placeholder="Olá {cliente}! Seu {aparelho} está PRONTO ✅ pra retirar. Valor: {valor}."></textarea></div>
+      <div class="field"><label>Variáveis: {cliente} {aparelho} {valor} {loja} {garantia}</label><textarea id="c_msg_pronto" placeholder="Deixe em branco para usar a mensagem padrão."></textarea></div>
 
       <div class="sec-title">Impressora térmica (58mm)</div>
       <div class="field"><label>Porta da impressora</label>
@@ -543,6 +573,27 @@
       <div class="sec-title">Dados</div>
       <button class="btn btn-ghost" onclick="exportData()" style="margin-bottom:9px">Backup (JSON)</button>
       <label class="btn btn-ghost">Importar backup<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+    </div></div></div>
+
+  <div class="pdfv" id="pdfView">
+    <div class="pdfv-bar"><div class="t" id="pvTitle">Orçamento</div>
+      <button onclick="pvZoom()" id="pvZoomBtn">Ampliar</button>
+      <button onclick="pvFull()" id="pvFullBtn">Tela cheia</button>
+      <button onclick="pvBaixar()" class="pv-main" id="pvDl">Baixar PDF</button>
+      <button onclick="pvEnviar()" class="pv-wa" id="pvWa">Enviar no WhatsApp</button>
+      <button onclick="fecharPdfView()" title="Fechar">✕</button></div>
+    <div class="pdfv-stage" id="pvStage"><div class="pdfv-wrap" id="pvWrap"><div class="pdfv-page" id="pvPage"><iframe id="pvFrame" title="Orçamento"></iframe></div></div></div>
+  </div>
+
+  <div class="overlay" id="waOverlay"><div class="sheet"><div class="grip"></div>
+    <div class="sheet-head"><button class="icon-btn" onclick="fecharWa()">✕</button><h2>Avisar cliente</h2></div>
+    <div class="sheet-body">
+      <div class="field"><label>Tipo de aviso</label><div class="wa-types" id="waTypes"></div></div>
+      <div class="field"><label>Mensagem (pode editar)</label><textarea id="waTxt" rows="10" style="min-height:220px;line-height:1.5"></textarea></div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:14px;margin:-4px 0 6px;cursor:pointer" id="waLinkRow"><input type="checkbox" id="waLink" onchange="montarWa()" style="width:18px;height:18px"> Incluir link de acompanhamento</label>
+      <div class="hint" id="waLinkHint"></div>
+      <button class="btn btn-wa" onclick="abrirWa()" id="waGo"></button>
+      <button class="btn btn-ghost" style="margin-top:9px" onclick="copiarWa()">Copiar mensagem</button>
     </div></div></div>
 
   <div class="toast" id="toast"></div>
@@ -640,6 +691,27 @@ const rel=ts=>{const d=daysIn(ts);return d<=0?"hoje":d===1?"ontem":d<30?`há ${d
 const statusObj=k=>STATUSES.find(s=>s.k===k)||STATUSES[0];
 const statusIdx=k=>STATUSES.findIndex(s=>s.k===k);
 const nextNum=()=>allOS.reduce((m,o)=>Math.max(m,o.num||0),0)+1;
+/* ---------- Garantia por tipo de serviço ---------- */
+const GAR_PADRAO=[{nome:"Troca de tela",dias:90},{nome:"Troca de bateria",dias:90},{nome:"Conector de carga",dias:90},{nome:"Troca de peça",dias:90},
+  {nome:"Reparo em placa",dias:30},{nome:"Software / formatação",dias:0},{nome:"Desoxidação / limpeza",dias:0},{nome:"Película / capinha",dias:0}];
+const garantias=()=>Array.isArray(config.garantias)&&config.garantias.length?config.garantias:GAR_PADRAO;
+const garDias=o=>Math.max(0,parseInt(o&&o.garantia)||0);
+const garTxt=o=>garDias(o)>0?`${garDias(o)} dias`:"Sem garantia";
+const garFrase=o=>garDias(o)>0?`Garantia de ${garDias(o)} dias após a entrega, cobrindo apenas o serviço realizado.`:"Este serviço não tem garantia.";
+function fillServicoSelect(sel){const lista=garantias();
+  $("f_servico").innerHTML=`<option value="">Escolher…</option>`+lista.map(g=>`<option value="${escA(g.nome)}">${escH(g.nome)} — ${+g.dias>0?g.dias+" dias":"sem garantia"}</option>`).join("")
+    +(sel&&!lista.some(g=>g.nome===sel)?`<option value="${escA(sel)}">${escH(sel)}</option>`:"");
+  $("f_servico").value=sel||"";garHint()}
+function pickServico(){const g=garantias().find(x=>x.nome===$("f_servico").value);if(g)$("f_garantia").value=+g.dias||0;garHint()}
+function garHint(){const d=parseInt($("f_garantia").value)||0;$("f_gar_hint").textContent=d>0?`O cliente terá ${d} dias de garantia após a entrega.`:"Sem garantia para este serviço."}
+const escH=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const escA=escH;
+function renderGarList(){$("garList").innerHTML=garDraft.map((g,i)=>`<div class="gar-row"><input class="gn" value="${escA(g.nome)}" placeholder="Tipo de serviço" oninput="garDraft[${i}].nome=this.value">
+  <input class="gd" type="number" min="0" inputmode="numeric" value="${+g.dias||0}" title="Dias de garantia (0 = sem garantia)" oninput="garDraft[${i}].dias=Math.max(0,parseInt(this.value)||0)">
+  <button type="button" class="gx" title="Remover" onclick="garDraft.splice(${i},1);renderGarList()">✕</button></div>`).join("")
+  +`<div class="hint" style="margin-top:2px">Nome do serviço · dias de garantia (0 = sem garantia)</div>`}
+function addGarRow(){garDraft.push({nome:"",dias:90});renderGarList();const ins=$("garList").querySelectorAll(".gn");if(ins.length)ins[ins.length-1].focus()}
+let garDraft=[];
 function warrantyInfo(o){if(o.status!=="entregue"||!o.entregaTs||!o.garantia)return null;
   const end=o.entregaTs+o.garantia*86400000,left=Math.ceil((end-Date.now())/86400000);return{end,left,valid:left>=0}}
 function compress(file,max){return new Promise(res=>{const img=new Image(),fr=new FileReader();
@@ -743,19 +815,19 @@ async function addPhoto(e){const f=e.target.files[0];if(!f)return;formPhotos.pus
 function delPhoto(i){formPhotos.splice(i,1);renderPhotos()}
 function openForm(){editId=null;formPhotos=[];formChecks={};formStatus="orcamento";vib(10);$("formTitle").textContent="Nova ordem";
   ["f_cliente","f_fone","f_marca","f_modelo","f_imei","f_senha","f_defeito","f_valor"].forEach(id=>$(id).value="");
-  $("f_garantia").value=config.garantiaPadrao||90;buildChecklist();buildStatusGrid("orcamento");renderPhotos();$("formOverlay").classList.add("open")}
+  $("f_garantia").value=config.garantiaPadrao||90;fillServicoSelect("");buildChecklist();buildStatusGrid("orcamento");renderPhotos();$("formOverlay").classList.add("open")}
 function closeForm(){$("formOverlay").classList.remove("open")}
 function editById(id){const o=allOS.find(x=>x.id===id);if(!o)return;closeDetail();
   editId=o.id;formPhotos=[...(o.fotos||[])];formChecks={...(o.checks||{})};formStatus=o.status;
   $("formTitle").textContent="Editar ordem #"+String(o.num).padStart(3,'0');
   $("f_cliente").value=o.cliente||"";$("f_fone").value=o.fone||"";$("f_marca").value=o.marca||"";$("f_modelo").value=o.modelo||"";
-  $("f_imei").value=o.imei||"";$("f_senha").value=o.senha||"";$("f_defeito").value=o.defeito||"";$("f_valor").value=o.valor||"";$("f_garantia").value=o.garantia||90;
+  $("f_imei").value=o.imei||"";$("f_senha").value=o.senha||"";$("f_defeito").value=o.defeito||"";$("f_valor").value=o.valor||"";$("f_garantia").value=(o.garantia===0||o.garantia)?o.garantia:90;fillServicoSelect(o.servico||"");
   buildChecklist();buildStatusGrid(o.status);renderPhotos();$("formOverlay").classList.add("open")}
 async function saveOS(){const cliente=$("f_cliente").value.trim();if(!cliente){toast("Informe o nome do cliente");return}
   let o=editId?allOS.find(x=>x.id===editId):{id:"os_"+Date.now(),num:nextNum(),criadoTs:Date.now()};const was=o.status;
   Object.assign(o,{cliente,fone:$("f_fone").value.trim(),marca:$("f_marca").value.trim(),modelo:$("f_modelo").value.trim(),
     imei:$("f_imei").value.trim(),senha:$("f_senha").value.trim(),defeito:$("f_defeito").value.trim(),
-    valor:parseFloat($("f_valor").value)||0,garantia:parseInt($("f_garantia").value)||0,fotos:[...formPhotos],checks:{...formChecks},status:formStatus});
+    valor:parseFloat($("f_valor").value)||0,garantia:Math.max(0,parseInt($("f_garantia").value)||0),servico:$("f_servico").value,fotos:[...formPhotos],checks:{...formChecks},status:formStatus});
   if(formStatus==="entregue"&&was!=="entregue")o.entregaTs=Date.now();if(formStatus!=="entregue")o.entregaTs=null;
   if(!editId)o.hist=[{s:formStatus,ts:Date.now()}];else if(was!==formStatus){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:formStatus,ts:Date.now()})}
   await put("os",o);closeForm();await load();vib(20);if(formStatus==="entregue"&&was!=="entregue")confetti();toast(editId?"OS atualizada ✓":"OS criada ✓")}
@@ -785,6 +857,8 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
       ${o.imei?`<div class="kv"><span class="k">IMEI/Série</span><span class="v">${o.imei}</span></div>`:""}
       ${o.senha?`<div class="kv"><span class="k">Senha</span><span class="v">${o.senha}</span></div>`:""}
       ${o.entregaTs?`<div class="kv"><span class="k">Entregue em</span><span class="v">${fmtDate(o.entregaTs)}</span></div>`:""}
+      ${o.servico?`<div class="kv"><span class="k">Serviço</span><span class="v">${escH(o.servico)}</span></div>`:""}
+      ${!w?`<div class="kv"><span class="k">Garantia</span><span class="v">${garTxt(o)}</span></div>`:""}
       ${w?`<div class="kv"><span class="k">Garantia</span><span class="v">${w.valid?`<span class="ok-pill">${w.left} dias restantes</span>`:'<span class="warn-pill">vencida</span>'}</span></div>`:""}</div>
     <div class="dv-block"><h3>Defeito relatado</h3><div style="font-size:14px">${o.defeito||"—"}</div></div>
     <div class="dv-block"><h3>Checklist de testes</h3>${checkLines}</div>
@@ -815,14 +889,33 @@ function trackLink(o){const p={s:config.nome,f:(config.fone||"").replace(/\D/g,"
   const base=(config.trackBase||"").trim();
   const origin=base?base.replace(/[#?].*$/,"").replace(/\/+$/,"")+"/":(location.origin+location.pathname);
   return origin+"#t="+btoa(encodeURIComponent(JSON.stringify(p)))}
-function sendWhats(id){const o=allOS.find(x=>x.id===id);const dev=[o.marca,o.modelo].filter(Boolean).join(" "),link=trackLink(o);
-  let base={orcamento:`Olá ${o.cliente}! Aqui é da ${config.nome}. Orçamento do seu ${dev}: ${brl(o.valor)}. Posso autorizar o serviço?`,
-    aprovado:`Olá ${o.cliente}! Serviço do seu ${dev} aprovado ✅. Já vamos iniciar.`,conserto:`Olá ${o.cliente}! Seu ${dev} está em conserto 🔧.`,
-    pronto:`Olá ${o.cliente}! Seu ${dev} está PRONTO ✅ pra retirar. Valor: ${brl(o.valor)}.`,
-    entregue:`Olá ${o.cliente}! Obrigado pela preferência 🙏. Seu ${dev} tem ${o.garantia} dias de garantia.`}[o.status]||"";
-  if(config.msgs&&config.msgs[o.status])base=config.msgs[o.status].replace(/{cliente}/g,o.cliente).replace(/{aparelho}/g,dev||"aparelho").replace(/{valor}/g,brl(o.valor)).replace(/{loja}/g,config.nome).replace(/{garantia}/g,o.garantia);
-  const msg=encodeURIComponent(base+`\n\n📲 Acompanhe seu conserto: ${link}`);const fone=(o.fone||"").replace(/\D/g,""),num=fone?(fone.length<=11?"55"+fone:fone):"";
-  vib(15);window.open(`https://wa.me/${num}?text=${msg}`,"_blank")}
+function waNumero(o){const f=(o.fone||"").replace(/\D/g,"");return f?(f.length<=11?"55"+f:f):""}
+const temSiteRastreio=()=>/^https?:\/\//i.test((config.trackBase||"").trim());
+let waO=null,waTipo="";
+function msgPadrao(o,st){const nome=(o.cliente||"").trim().split(/\s+/)[0]||"cliente",loja=config.nome||"a assistência",dev=[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho";
+  const num=String(o.num).padStart(3,"0"),oi=`Olá, ${nome}! Aqui é da ${loja}.`;
+  if(config.msgs&&config.msgs[st])return config.msgs[st].replace(/{cliente}/g,nome).replace(/{aparelho}/g,dev).replace(/{valor}/g,brl(o.valor)).replace(/{loja}/g,loja).replace(/{garantia}/g,garTxt(o));
+  const w=warrantyInfo(o);
+  return {
+    orcamento:`${oi}\n\nFizemos a avaliação do seu ${dev}.\n\nServiço: ${o.servico||o.defeito||"conserto"}\nValor: ${brl(o.valor)}\nGarantia: ${garTxt(o)}\n\nPodemos fazer o serviço?`,
+    aprovado:`${oi}\n\nO serviço do seu ${dev} foi aprovado e já vamos começar.\n\nOrdem nº ${num}`,
+    conserto:`${oi}\n\nSeu ${dev} está em conserto. Avisamos assim que ficar pronto.\n\nOrdem nº ${num}`,
+    pronto:`${oi}\n\nSeu ${dev} está pronto para retirada.\n\nValor: ${brl(o.valor)}\nOrdem nº ${num}`+(o.pin?`\n\nTraga o comprovante com a senha de retirada.`:""),
+    entregue:`${oi}\n\nObrigado pela preferência!\n\n`+(garDias(o)>0?`Seu ${dev} tem garantia de ${garDias(o)} dias${w?`, até ${fmtDate(w.end)}`:""}, cobrindo o serviço realizado.`:`Este serviço não tem garantia.`)+`\n\nQualquer dúvida, é só chamar.`
+  }[st]||oi}
+function sendWhats(id){const o=allOS.find(x=>x.id===id);if(!o)return;waO=o;waTipo=o.status;vib(10);
+  const site=temSiteRastreio();$("waLink").checked=site;$("waLink").disabled=!site;$("waLinkRow").style.opacity=site?"1":".5";
+  $("waLinkHint").textContent=site?"O cliente recebe um link para acompanhar o conserto.":"Para mandar o link de acompanhamento, preencha \"Site do sistema online\" nas Configurações.";
+  $("waGo").innerHTML=ic("wa")+(o.fone?" Abrir no WhatsApp":" Abrir no WhatsApp (sem número)");
+  pintarWaTipos();$("waTxt").value=msgPadrao(o,waTipo);montarWa(true);$("waOverlay").classList.add("open")}
+function pintarWaTipos(){$("waTypes").innerHTML=STATUSES.map(st=>`<div class="status-opt ${waTipo===st.k?'sel':''}" onclick="trocarWaTipo('${st.k}')">${ic(st.i)}${st.t}</div>`).join("")}
+function trocarWaTipo(k){waTipo=k;pintarWaTipos();$("waTxt").value=msgPadrao(waO,k);montarWa(true)}
+function montarWa(){const t=$("waTxt");let v=t.value.replace(/\n*Acompanhe o conserto: \S+\s*$/,"");
+  if($("waLink").checked&&temSiteRastreio())v=v.replace(/\s+$/,"")+`\n\nAcompanhe o conserto: ${trackLink(waO)}`;t.value=v}
+function fecharWa(){$("waOverlay").classList.remove("open")}
+function abrirWa(){const txt=$("waTxt").value.trim();if(!txt){toast("Escreva a mensagem");return}
+  window.open(`https://wa.me/${waNumero(waO)}?text=${encodeURIComponent(txt)}`,"_blank");vib(15);fecharWa()}
+async function copiarWa(){try{await navigator.clipboard.writeText($("waTxt").value);toast("Mensagem copiada ✓")}catch(e){$("waTxt").select();document.execCommand("copy");toast("Mensagem copiada ✓")}}
 
 /* ---------- Comprovante ---------- */
 function printOS(id){const o=allOS.find(x=>x.id===id),s=statusObj(o.status);
@@ -843,7 +936,7 @@ function printOS(id){const o=allOS.find(x=>x.id===id),s=statusObj(o.status);
     <div style="margin:14px 0"><b>Defeito relatado:</b><br>${o.defeito||"—"}</div>
     ${checks?`<div style="margin:14px 0"><b>Checklist:</b><table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px">${checks}</table></div>`:""}
     <div style="border-top:2px solid #000;margin-top:16px;padding-top:12px;font-size:18px;text-align:right"><b>Valor: ${brl(o.valor)}</b></div>
-    <div style="font-size:12px;color:#555;margin-top:8px">Garantia de ${o.garantia} dias após a entrega, cobrindo apenas o serviço realizado.</div>
+    ${o.servico?`<div style="font-size:13px;margin-top:8px">Serviço: <b>${escH(o.servico)}</b></div>`:""}<div style="font-size:12px;color:#555;margin-top:8px">${garFrase(o)}</div>
     <div style="display:flex;justify-content:space-between;margin-top:50px;font-size:13px">
       <div style="text-align:center">_______________________<br>Cliente</div><div style="text-align:center">_______________________<br>${config.nome}</div></div></div>`;
   setTimeout(()=>window.print(),120)}
@@ -913,7 +1006,7 @@ async function comprovanteRetirada(id){const o=allOS.find(x=>x.id===id);if(!o)re
     e.rule("=").bold(1).line("COMPROVANTE DE RETIRADA").bold(0).rule("=").align("l")
      .pair("Ordem No:",String(o.num).padStart(3,"0")).line()
      .align("c").line("Senha de retirada").bold(1).size(2,2).line(o.pin).size(1,1).bold(0).line().align("l")
-     .wrap("Cliente: "+(o.cliente||"-")).wrap("Aparelho: "+dev).pair("Entrada:",fmtDate(o.criadoTs)).bold(1).pair("Valor:",brl(o.valor)).bold(0)
+     .wrap("Cliente: "+(o.cliente||"-")).wrap("Aparelho: "+dev).pair("Entrada:",fmtDate(o.criadoTs)).pair("Garantia:",garTxt(o)).bold(1).pair("Valor:",brl(o.valor)).bold(0)
      .rule().wrap("Guarde este comprovante. Apresente-o com a senha para retirar o aparelho.")
      .align("c").line().line(new Date().toLocaleString("pt-BR")).line("* * *").feed(4);
     vib(10);toast("Imprimindo…");if(await enviarTermica(e.bytes()))toast("Comprovante impresso ✓");return}
@@ -931,6 +1024,7 @@ async function comprovanteRetirada(id){const o=allOS.find(x=>x.id===id);if(!o)re
     <div>Cliente: ${o.cliente||"—"}</div>
     <div>Aparelho: ${dev}</div>
     <div>Entrada: ${fmtDate(o.criadoTs)}</div>
+    <div>Garantia: ${garTxt(o)}</div>
     <div>Valor: <b>${brl(o.valor)}</b></div>
     <div style="margin-top:7px;border-top:1px dashed #000;padding-top:5px;font-size:10px">Guarde este comprovante. Apresente-o com a senha para retirar o aparelho.</div>
     <div style="text-align:center;margin-top:8px;font-size:9px">${new Date().toLocaleString("pt-BR")}</div>
@@ -977,22 +1071,41 @@ function buildOrcamentoHTML(o){const dev=[o.marca,o.modelo].filter(Boolean).join
     <div class="two"><div class="fld"><div class="l">CLIENTE</div><div class="v">${o.cliente||"—"}</div>${o.fone?`<div class="s">${o.fone}</div>`:""}</div>
       <div class="fld"><div class="l">APARELHO</div><div class="v">${dev}</div>${o.imei?`<div class="s">IMEI: ${o.imei}</div>`:""}</div></div>
     <table><thead><tr><th>DESCRIÇÃO DO SERVIÇO</th><th class="r">VALOR</th></tr></thead>
-      <tbody><tr><td>${o.defeito||"Serviço técnico"}</td><td class="r">${brl(o.valor)}</td></tr></tbody></table>
+      <tbody><tr><td>${o.servico?`<b>${escH(o.servico)}</b><br>`:""}${escH(o.defeito||(o.servico?"":"Serviço técnico"))}</td><td class="r">${brl(o.valor)}</td></tr></tbody></table>
     <div class="tot"><div class="tl">TOTAL</div><div class="tv">${brl(o.valor)}</div></div>
-    <div class="notes">• Orçamento válido por 7 dias.<br>• Garantia de ${o.garantia||90} dias sobre o serviço após a entrega.<br>• Valores sujeitos a confirmação após análise técnica.</div>
+    <div class="notes">• Orçamento válido por 7 dias.<br>• ${garDias(o)>0?`Garantia de ${garDias(o)} dias sobre o serviço após a entrega.`:"Este serviço não tem garantia."}<br>• Valores sujeitos a confirmação após análise técnica.</div>
     <div class="foot">${config.nome||""} • Orçamento gerado pelo sistema</div>
   </div>`;}
-async function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;
-  if(window.desktop&&window.desktop.gerarPdf){
-    toast("Gerando orçamento…");
-    try{const r=await window.desktop.gerarPdf(buildOrcamentoHTML(o),"Orcamento-"+String(o.num).padStart(4,"0")+".pdf");
-      if(r&&r.ok){toast("Orçamento gerado ✓");
-        const dv=[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho",fone=(o.fone||"").replace(/\D/g,""),num=fone?(fone.length<=11?"55"+fone:fone):"";
-        window.open(`https://wa.me/${num}?text=`+encodeURIComponent(`Olá ${o.cliente}! Segue o orçamento do seu ${dv} (vou anexar o PDF).`),"_blank");
-      }else toast("Não consegui gerar o PDF");
-    }catch(e){toast("Não consegui gerar o PDF")}
-    return;
-  }
+let pvO=null,pvAmpliado=false;
+const pvNome=o=>"Orcamento-"+String(o.num).padStart(4,"0")+".pdf";
+function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;pvO=o;pvAmpliado=false;vib(10);
+  $("pvTitle").textContent="Orçamento nº "+String(o.num).padStart(4,"0")+" — "+(o.cliente||"");
+  $("pvFrame").srcdoc=buildOrcamentoHTML(o);$("pvZoomBtn").textContent="Ampliar";
+  $("pdfView").classList.add("on");requestAnimationFrame(pvAjustar)}
+function pvAjustar(){if(!$("pdfView").classList.contains("on"))return;const st=$("pvStage"),pg=$("pvPage"),wr=$("pvWrap");
+  const aw=st.clientWidth-44,ah=st.clientHeight-44;
+  const k=pvAmpliado?Math.max(.3,aw/794):Math.max(.2,Math.min(aw/794,ah/1123));
+  pg.style.transform=`scale(${k})`;wr.style.width=(794*k)+"px";wr.style.height=(1123*k)+"px"}
+window.addEventListener("resize",pvAjustar);document.addEventListener("fullscreenchange",()=>{$("pvFullBtn").textContent=document.fullscreenElement?"Sair da tela cheia":"Tela cheia";setTimeout(pvAjustar,60)});
+function pvZoom(){pvAmpliado=!pvAmpliado;$("pvZoomBtn").textContent=pvAmpliado?"Página inteira":"Ampliar";pvAjustar()}
+function pvFull(){const el=$("pdfView");if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast("Tela cheia indisponível"))}
+function fecharPdfView(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$("pdfView").classList.remove("on");$("pvFrame").srcdoc=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pdfView").classList.contains("on")&&!document.fullscreenElement)fecharPdfView()});
+async function pvSalvar(abrir){const o=pvO;if(!o)return null;
+  if(window.desktop&&window.desktop.gerarPdf){toast("Gerando PDF…");
+    try{const r=await window.desktop.gerarPdf(buildOrcamentoHTML(o),pvNome(o),{abrir});if(r&&r.ok)return r.path;toast("Não consegui gerar o PDF")}catch(e){toast("Não consegui gerar o PDF")}return null}
+  return "web"}
+async function pvBaixar(){const o=pvO;if(!o)return;
+  if(!(window.desktop&&window.desktop.gerarPdf)){await orcamentoWeb(o,false);return}
+  const pth=await pvSalvar(false);if(pth){window.desktop.mostrarNaPasta&&window.desktop.mostrarNaPasta(pth);toast("PDF salvo em Downloads ✓")}}
+async function pvEnviar(){const o=pvO;if(!o)return;
+  if(!(window.desktop&&window.desktop.gerarPdf)){await orcamentoWeb(o,true);return}
+  const pth=await pvSalvar(false);if(!pth)return;
+  window.desktop.mostrarNaPasta&&window.desktop.mostrarNaPasta(pth);
+  const nome=(o.cliente||"").trim().split(/\s+/)[0]||"",dv=[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho";
+  window.open(`https://wa.me/${waNumero(o)}?text=`+encodeURIComponent(`Olá${nome?", "+nome:""}! Segue o orçamento do seu ${dv}.`),"_blank");
+  toast("PDF salvo. Arraste o arquivo para a conversa do WhatsApp.")}
+async function orcamentoWeb(o,enviar){
   toast("Gerando orçamento…");
   try{await loadJsPDF()}catch(e){toast("Sem internet pra gerar o PDF");return}
   const JsPDF=window.jspdf.jsPDF,doc=new JsPDF({unit:"pt",format:"a4"});
@@ -1023,7 +1136,7 @@ async function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;
   doc.setTextColor(...mut);doc.setFontSize(9);doc.setFont("helvetica","bold");
   doc.text("DESCRIÇÃO DO SERVIÇO",M+12,y+17);doc.text("VALOR",W-M-12,y+17,{align:"right"});
   y+=26;doc.setTextColor(...ink);doc.setFont("helvetica","normal");doc.setFontSize(11);
-  const desc=doc.splitTextToSize(o.defeito||"Serviço técnico",W-2*M-120);
+  const desc=doc.splitTextToSize([o.servico,o.defeito].filter(Boolean).join(" — ")||"Serviço técnico",W-2*M-120);
   doc.text(desc,M+12,y+18);doc.text(brl(o.valor),W-M-12,y+18,{align:"right"});
   const rowH=Math.max(30,desc.length*14+12);y+=rowH;
   doc.setDrawColor(226,232,240);doc.line(M,y,W-M,y);
@@ -1033,7 +1146,7 @@ async function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;
   // notas
   y+=40;doc.setTextColor(...mut);doc.setFont("helvetica","normal");doc.setFontSize(9.5);
   doc.text("• Orçamento válido por 7 dias.",M,y);
-  doc.text("• Garantia de "+(o.garantia||90)+" dias sobre o serviço após a entrega.",M,y+15);
+  doc.text("• "+(garDias(o)>0?"Garantia de "+garDias(o)+" dias sobre o serviço após a entrega.":"Este serviço não tem garantia."),M,y+15);
   doc.text("• Valores sujeitos a confirmação após análise técnica.",M,y+30);
   // rodapé
   doc.setDrawColor(226,232,240);doc.line(M,800,W-M,800);
@@ -1042,6 +1155,7 @@ async function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;
   // saída: compartilhar (WhatsApp) ou baixar
   const blob=doc.output("blob"),fname="Orcamento-"+String(o.num).padStart(4,"0")+".pdf";
   const file=new File([blob],fname,{type:"application/pdf"});
+  if(!enviar){const u=URL.createObjectURL(blob),al=document.createElement("a");al.href=u;al.download=fname;al.click();toast("PDF baixado ✓");return}
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:"Orçamento",text:`Olá ${o.cliente}! Segue o orçamento do seu ${dev}.`});return}catch(e){if(e&&e.name==="AbortError")return}
   }
@@ -1121,7 +1235,7 @@ function pickVib(v){cfgDraft.vibrate=v;if(v){try{navigator.vibrate&&navigator.vi
 function openConfig(){$("c_nome").value=config.nome;$("c_contato").value=config.contato||"";$("c_fone").value=config.fone||"";$("c_trackbase").value=config.trackBase||"";
   cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false,tlogo:config.termicaLogo!==false};
   $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
-  buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();detectarPortas(false);
+  garDraft=garantias().map(g=>({...g}));renderGarList();buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();detectarPortas(false);
   $("logoPrev").innerHTML=logo?`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`:MARK;$("configOverlay").classList.add("open")}
 function closeConfig(){$("configOverlay").classList.remove("open");applyPrefs()}
 async function setLogo(e){const f=e.target.files[0];if(!f)return;logo=await compress(f,240);localStorage.setItem("os_logo",logo);
@@ -1131,6 +1245,7 @@ function saveConfig(){config.nome=$("c_nome").value.trim()||"Minha Assistência"
   config.garantiaPadrao=parseInt($("c_gar").value)||90;config.minPadrao=parseInt($("c_min").value)||2;
   config.msgs=config.msgs||{};config.msgs.pronto=$("c_msg_pronto").value.trim();
   config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;
+  config.garantias=garDraft.map(g=>({nome:String(g.nome||"").trim(),dias:Math.max(0,parseInt(g.dias)||0)})).filter(g=>g.nome);
   localStorage.setItem("os_cfg",JSON.stringify(config));applyBrand();applyPrefs();$("configOverlay").classList.remove("open");toast("Salvo ✓")}
 async function exportData(){const data={config,logo,os:await all("os"),pecas:await all("pecas"),caixa:await all("caixa")};
   const b=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backup-os.json";a.click();toast("Backup gerado")}
@@ -1163,7 +1278,7 @@ function renderTracking(code){let p;try{p=JSON.parse(decodeURIComponent(atob(cod
       <div class="tk-status">${curName}</div><div class="tk-device">${p.d||"Seu aparelho"} • OS #${String(p.n).padStart(3,'0')}</div>
       <div class="tk-steps">${steps}</div>
       <div class="tk-info"><div><div class="l">Valor</div><div class="v">${brl(p.v)}</div></div>
-        ${w!==null?`<div><div class="l">Garantia</div><div class="v" style="color:${w>=0?'var(--ok)':'var(--danger)'}">${w>=0?w+' dias':'vencida'}</div></div>`:`<div><div class="l">Garantia</div><div class="v">${p.g} dias</div></div>`}</div>
+        ${w!==null?`<div><div class="l">Garantia</div><div class="v" style="color:${w>=0?'var(--ok)':'var(--danger)'}">${w>=0?w+' dias':'vencida'}</div></div>`:`<div><div class="l">Garantia</div><div class="v">${+p.g>0?p.g+' dias':'Sem garantia'}</div></div>`}</div>
     </div></div>
     <div class="tk-foot">${waNum?`<a class="tk-wa" href="https://wa.me/${waNum}" target="_blank">${ic("wa")} Falar com a ${p.s||'loja'}</a>`:""}
       <div class="tk-brand">Acompanhamento em tempo real • <b>${p.s||'Assistência'}</b></div></div>`;

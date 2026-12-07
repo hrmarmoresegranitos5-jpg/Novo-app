@@ -52,8 +52,14 @@ ipcMain.handle('termica-imprimir', async (e, { porta, dados }) => {
   catch (err) { return { ok: false, error: String(err && err.message || err) }; }
 });
 
+// Mostra o arquivo selecionado na pasta (para arrastar para o WhatsApp).
+ipcMain.handle('mostrar-na-pasta', (e, caminho) => {
+  try { if (caminho && fs.existsSync(caminho)) shell.showItemInFolder(caminho); } catch (err) {}
+  return true;
+});
+
 // Gera o PDF do orçamento usando o próprio Electron (offline, sem internet).
-ipcMain.handle('gerar-pdf', async (e, { html, filename }) => {
+ipcMain.handle('gerar-pdf', async (e, { html, filename, opcoes }) => {
   let w;
   try {
     w = new BrowserWindow({ show: false, webPreferences: { offscreen: false, contextIsolation: true } });
@@ -65,7 +71,7 @@ ipcMain.handle('gerar-pdf', async (e, { html, filename }) => {
     const safe = String(filename || 'orcamento.pdf').replace(/[^\w.\-]+/g, '_');
     const out = path.join(app.getPath('downloads'), safe);
     fs.writeFileSync(out, pdf);
-    shell.openPath(out);
+    if (!opcoes || opcoes.abrir !== false) shell.openPath(out);
     return { ok: true, path: out };
   } catch (err) {
     return { ok: false, error: String(err) };
