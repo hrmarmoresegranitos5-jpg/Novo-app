@@ -325,6 +325,16 @@
     .kv:hover .v{color:var(--b2)}
   }
   .count{font-variant-numeric:tabular-nums}
+  .age-pill{font-size:10px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);font-weight:700}
+  .pc-mg{font-size:11.5px;color:var(--ok);margin-top:3px;font-weight:600}
+  .pc-sum{display:flex;gap:10px;margin-bottom:13px}
+  .pc-sum .b{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .pc-sum .l{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .pc-sum .v{font-weight:700;font-size:15px;margin-top:3px}
+  .hx{display:flex;gap:12px;align-items:center;padding:7px 0}
+  .hx-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+  .hx-ic .ic-svg{width:15px;height:15px}
+  .hx-t b{font-size:14px;display:block}.hx-t span{font-size:11.5px;color:var(--faint)}
 
   /* Tema claro */
   :root[data-theme="light"]{
@@ -605,6 +615,9 @@ function applyTheme(t){const h=document.documentElement;if(t==="light")h.setAttr
 function applyPrefs(){applyTheme(config.theme);applyAccent(config.accent)}
 const toast=m=>{const t=$("toast");t.innerHTML=`<span class="tk-ic">${ic("check")}</span>`+String(m).replace(/\s*✓$/,"");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)};
 const fmtDate=ts=>new Date(ts).toLocaleDateString("pt-BR");
+const fmtDT=ts=>new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const daysIn=ts=>Math.floor((Date.now()-ts)/86400000);
+const rel=ts=>{const d=daysIn(ts);return d<=0?"hoje":d===1?"ontem":d<30?`há ${d} dias`:fmtDate(ts)};
 const statusObj=k=>STATUSES.find(s=>s.k===k)||STATUSES[0];
 const statusIdx=k=>STATUSES.findIndex(s=>s.k===k);
 const nextNum=()=>allOS.reduce((m,o)=>Math.max(m,o.num||0),0)+1;
@@ -666,10 +679,13 @@ function renderHero(){const D=86400000,days=[];
     const tot=allOS.filter(o=>o.entregaTs&&o.entregaTs>=st&&o.entregaTs<st+D).reduce((a,o)=>a+(+o.valor||0),0);
     days.push({tot,lbl:["D","S","T","Q","Q","S","S"][s.getDay()]})}
   const max=Math.max(1,...days.map(d=>d.tot));
-  const mes=allOS.filter(o=>{if(!o.entregaTs)return false;const d=new Date(o.entregaTs),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).reduce((a,o)=>a+(+o.valor||0),0);
+  const entMes=allOS.filter(o=>{if(!o.entregaTs)return false;const d=new Date(o.entregaTs),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()});
+  const mes=entMes.reduce((a,o)=>a+(+o.valor||0),0),cnt=entMes.length,ticket=cnt?mes/cnt:0;
   $("hero").innerHTML=`<div class="shine"></div><div class="lbl">${ic("bolt")} Faturamento do mês</div><div class="big count" data-count="${mes}" data-key="fat" data-money="1">${brl(mes)}</div>
     <div class="mini">${days.map((d,i)=>`<div class="bar ${i===6?'today':''}" style="height:${Math.max(7,d.tot/max*100)}%"></div>`).join("")}</div>
-    <div class="days">${days.map(d=>`<span>${d.lbl}</span>`).join("")}</div>`}
+    <div class="days">${days.map(d=>`<span>${d.lbl}</span>`).join("")}</div>
+    <div class="split"><div><div class="lbl2">Ticket médio</div><div class="v2">${brl(ticket)}</div></div>
+      <div><div class="lbl2">Entregues no mês</div><div class="v2">${cnt}</div></div></div>`}
 function renderChips(){const counts={todos:allOS.length};STATUSES.forEach(s=>counts[s.k]=allOS.filter(o=>o.status===s.k).length);
   const chips=[{k:"todos",t:"Todas"},...STATUSES];
   $("filterChips").innerHTML=chips.map(c=>`<button class="chip ${activeFilter===c.k?'active':''}" onclick="setFilter('${c.k}')">${c.t}<span class="cnt">${counts[c.k]||0}</span></button>`).join("")}
@@ -688,7 +704,7 @@ function render(){renderHero();
     return `<div class="os-card" onclick="openDetail('${o.id}')" style="animation-delay:${Math.min(i*0.03,0.35)}s"><div class="accent ${o.status==="conserto"?"a-conserto":""}" style="background:${ACCENT[o.status]}"></div>
       <div class="thumb">${o.fotos&&o.fotos[0]?`<img src="${o.fotos[0]}">`:ic("phone")}</div>
       <div class="os-info"><div class="nm">${o.cliente||"Sem nome"}</div><div class="dv">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div>
-        <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${fmtDate(o.criadoTs)}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}</div></div>
+        <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${rel(o.criadoTs)}${o.status!=="entregue"&&daysIn(o.criadoTs)>=1?` <span class="age-pill">${daysIn(o.criadoTs)}d na loja</span>`:''}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}</div></div>
       <div class="os-right"><div class="val">${brl(o.valor)}</div><div class="badge ${s.c}">${ic(s.i)}${s.t}</div></div></div>`}).join("")}
 
 /* ---------- OS form ---------- */
@@ -721,6 +737,7 @@ async function saveOS(){const cliente=$("f_cliente").value.trim();if(!cliente){t
     imei:$("f_imei").value.trim(),senha:$("f_senha").value.trim(),defeito:$("f_defeito").value.trim(),
     valor:parseFloat($("f_valor").value)||0,garantia:parseInt($("f_garantia").value)||0,fotos:[...formPhotos],checks:{...formChecks},status:formStatus});
   if(formStatus==="entregue"&&was!=="entregue")o.entregaTs=Date.now();if(formStatus!=="entregue")o.entregaTs=null;
+  if(!editId)o.hist=[{s:formStatus,ts:Date.now()}];else if(was!==formStatus){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:formStatus,ts:Date.now()})}
   await put("os",o);closeForm();await load();vib(20);if(formStatus==="entregue"&&was!=="entregue")confetti();toast(editId?"OS atualizada ✓":"OS criada ✓")}
 
 /* ---------- OS detail ---------- */
@@ -731,6 +748,8 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
   const checkLines=Object.entries(o.checks||{}).filter(([_,v])=>v).map(([k,v])=>{const m={ok:["OK","s-ok"],bad:["Com defeito","s-bad"],na:["N/A","s-na"]}[v];
     return `<div class="chk-line"><span>${k}</span><span class="${m[1]}">${m[0]}</span></div>`}).join("")||'<div style="color:var(--faint);font-size:13px">Sem testes registrados</div>';
   const jaNoCaixa=movs.some(m=>m.osId===o.id);
+  const hist=(o.hist&&o.hist.length)?o.hist:[{s:o.status,ts:o.criadoTs}];
+  const histHtml=hist.slice().reverse().map(h=>{const hs=statusObj(h.s);return `<div class="hx"><span class="hx-ic ${hs.c}">${ic(hs.i)}</span><div class="hx-t"><b>${hs.t}</b><span>${fmtDT(h.ts)}</span></div></div>`}).join("");
   $("detailBody").innerHTML=`
     <div class="dv-hero"><div class="ava">${ic("phone")}</div><div class="nm">${o.cliente}</div>
       <div class="dev">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div><div class="val">${brl(o.valor)}</div>
@@ -740,6 +759,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
     <div class="dv-block"><h3>Dados</h3>
       <div class="kv"><span class="k">OS</span><span class="v">#${String(o.num).padStart(3,'0')}</span></div>
       <div class="kv"><span class="k">Aberta em</span><span class="v">${fmtDate(o.criadoTs)}</span></div>
+      ${o.status!=="entregue"?`<div class="kv"><span class="k">Na loja</span><span class="v">${daysIn(o.criadoTs)===0?"hoje":daysIn(o.criadoTs)+" dia(s)"}</span></div>`:""}
       <div class="kv"><span class="k">WhatsApp</span><span class="v">${o.fone||"—"}</span></div>
       ${o.imei?`<div class="kv"><span class="k">IMEI/Série</span><span class="v">${o.imei}</span></div>`:""}
       ${o.senha?`<div class="kv"><span class="k">Senha</span><span class="v">${o.senha}</span></div>`:""}
@@ -747,6 +767,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
       ${w?`<div class="kv"><span class="k">Garantia</span><span class="v">${w.valid?`<span class="ok-pill">${w.left} dias restantes</span>`:'<span class="warn-pill">vencida</span>'}</span></div>`:""}</div>
     <div class="dv-block"><h3>Defeito relatado</h3><div style="font-size:14px">${o.defeito||"—"}</div></div>
     <div class="dv-block"><h3>Checklist de testes</h3>${checkLines}</div>
+    <div class="dv-block"><h3>Histórico</h3>${histHtml}</div>
     ${o.fotos&&o.fotos.length?`<div class="dv-block"><h3>Fotos de entrada</h3><div class="thumb-row">${o.fotos.map(f=>`<img src="${f}" onclick="viewImg('${f}')">`).join("")}</div></div>`:""}
     <div class="no-print">
       <button class="btn btn-wa" onclick="sendWhats('${o.id}')">${ic("wa")} Avisar cliente + rastreio</button>
@@ -758,6 +779,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
 function closeDetail(){$("detailOverlay").classList.remove("open")}
 function viewImg(src){const w=window.open();w.document.write(`<body style="margin:0;background:#000"><img src="${src}" style="width:100%"></body>`)}
 async function quickStatus(id,k){const o=allOS.find(x=>x.id===id);const was=o.status;o.status=k;vib(15);
+  if(was!==k){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:k,ts:Date.now()})}
   if(k==="entregue"&&!o.entregaTs)o.entregaTs=Date.now();if(k!=="entregue")o.entregaTs=null;
   await put("os",o);await load();openDetail(id);if(k==="entregue"&&was!=="entregue")confetti();toast("Status: "+statusObj(k).t)}
 async function delOS(id){if(!confirm("Excluir esta OS? Não dá pra desfazer."))return;await del("os",id);closeDetail();await load();toast("OS excluída")}
@@ -809,12 +831,15 @@ function renderPecas(){
   $("pcStats").innerHTML=`<div class="stat"><div class="ic">${ic("box")}</div><b>${pecas.length}</b><span>Itens</span></div>
     <div class="stat"><div class="ic">${ic("layers")}</div><b>${total}</b><span>Em estoque</span></div>
     <div class="stat"><div class="ic" style="color:${low?'var(--danger)':'var(--ok)'}">${ic("warn")}</div><b style="color:${low?'var(--danger)':'var(--ok)'}">${low}</b><span>Em falta</span></div>`;
+  const invest=pecas.reduce((a,p)=>a+(+p.qtd||0)*(+p.custo||0),0),potencial=pecas.reduce((a,p)=>a+(+p.qtd||0)*(+p.preco||0),0);
   const q=($("pcSearch").value||"").toLowerCase().trim();let list=pecas;if(q)list=list.filter(p=>p.nome.toLowerCase().includes(q));
   if(!list.length){$("pcList").innerHTML=`<div class="empty"><div class="em">${ic("box")}</div>${pecas.length?'Nada encontrado.':'Sem peças cadastradas.<br>Toque em <b>Peça</b>.'}</div>`;return}
-  $("pcList").innerHTML=list.map(p=>{const isLow=(+p.qtd||0)<=(+p.min||0);
+  const sumHtml=pecas.length?`<div class="pc-sum"><div class="b"><div class="l">Investido (custo)</div><div class="v">${brl(invest)}</div></div><div class="b"><div class="l">Potencial de venda</div><div class="v" style="color:var(--ok)">${brl(potencial)}</div></div></div>`:"";
+  $("pcList").innerHTML=sumHtml+list.map(p=>{const isLow=(+p.qtd||0)<=(+p.min||0);const lucro=(+p.preco||0)-(+p.custo||0),mg=(+p.custo>0)?Math.round(lucro/p.custo*100):0;
     return `<div class="pc-card ${isLow?'low':''}" onclick="openPc('${p.id}')">${isLow?'<div class="accent"></div>':''}
       <div class="thumb">${p.foto?`<img src="${p.foto}">`:ic("chip")}</div><div class="pc-info"><div class="nm">${p.nome}</div>
-        <div class="sub">Custo ${brl(p.custo)} · Venda ${brl(p.preco)}</div></div>
+        <div class="sub">Custo ${brl(p.custo)} · Venda ${brl(p.preco)}</div>
+        ${(+p.preco||+p.custo)?`<div class="pc-mg">Lucro ${brl(lucro)}${mg?` · +${mg}%`:""}</div>`:""}</div>
       <div class="pc-right"><div class="pc-qtd" style="color:${isLow?'var(--danger)':'var(--txt)'}">${p.qtd||0}</div>
         ${isLow?'<div class="pc-low">repor</div>':'<div class="pc-un">un.</div>'}</div></div>`}).join("")}
 function renderPcPhotoBox(){$("pcPhotoBox").innerHTML=pcPhoto
