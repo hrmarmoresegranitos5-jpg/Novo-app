@@ -52,6 +52,24 @@ ipcMain.handle('termica-imprimir', async (e, { porta, dados }) => {
   catch (err) { return { ok: false, error: String(err && err.message || err) }; }
 });
 
+// ---------- Backup automático (Documentos\Conect Cell Backups) ----------
+function pastaBackup() { return path.join(app.getPath('documents'), 'Conect Cell Backups'); }
+ipcMain.handle('backup-salvar', async (e, { json }) => {
+  try {
+    const dir = pastaBackup();
+    fs.mkdirSync(dir, { recursive: true });
+    const d = new Date(), dia = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const arq = path.join(dir, 'backup-' + dia + '.json');
+    fs.writeFileSync(arq + '.tmp', json);
+    fs.renameSync(arq + '.tmp', arq);
+    // guarda os 30 dias mais recentes
+    const velhos = fs.readdirSync(dir).filter(n => /^backup-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().reverse().slice(30);
+    velhos.forEach(n => { try { fs.unlinkSync(path.join(dir, n)); } catch (err) {} });
+    return { ok: true, path: arq, ts: Date.now() };
+  } catch (err) { return { ok: false, error: String(err && err.message || err) }; }
+});
+ipcMain.handle('backup-abrir-pasta', () => { try { const dir = pastaBackup(); fs.mkdirSync(dir, { recursive: true }); shell.openPath(dir); } catch (e) {} return true; });
+
 // Mostra o arquivo selecionado na pasta (para arrastar para o WhatsApp).
 ipcMain.handle('mostrar-na-pasta', (e, caminho) => {
   try { if (caminho && fs.existsSync(caminho)) shell.showItemInFolder(caminho); } catch (err) {}
@@ -121,64 +139,127 @@ function createWindow() {
   Menu.setApplicationMenu(null);
 }
 
-// ---------- Atualização automática ----------
-// Baixa sozinho em segundo plano. Quando a versão nova está pronta:
-//  - aparece o botão "Atualizar agora" nas Configurações (instala e reabre o app);
-//  - ou instala sozinho quando o PC fica parado 5 min ou quando o app é fechado.
-const IDLE_SECONDS = 5 * 60;
+// ---------- Atualização automática (sem instalador) ----------
+// O Windows (Controle Inteligente de Aplicativos) bloqueia instaladores .exe sem assinatura.
+// Por isso o app se atualiza trocando só o arquivo de código (resources\app.asar), que não é
+// um programa: baixa a versão nova do GitHub, confere, e troca ao fechar/reiniciar o app.
+const REPO = 'hrmarmoresegranitos5-jpg/Novo-app';
 const CHECK_EVERY = 30 * 60 * 1000;
-let updater = null;
+const ofs = require('original-fs'); // fs "puro" (o fs do Electron trata .asar como pasta)
+const crypto = require('crypto');
+const { spawn } = require('child_process');
 let estadoAtualizacao = { status: 'nenhuma', versao: '', progresso: 0, erro: '' };
+let trocaAgendada = false;
 
 function logAtualizacao(msg) {
   try {
     const arq = path.join(app.getPath('userData'), 'atualizacao.log');
-    try { if (fs.statSync(arq).size > 200 * 1024) fs.writeFileSync(arq, ''); } catch (e) {}
-    fs.appendFileSync(arq, new Date().toISOString() + '  v' + app.getVersion() + '  ' + msg + '\n');
+    try { if (ofs.statSync(arq).size > 200 * 1024) ofs.writeFileSync(arq, ''); } catch (e) {}
+    ofs.appendFileSync(arq, new Date().toISOString() + '  v' + app.getVersion() + '  ' + msg + '\n');
   } catch (e) {}
 }
-function avisarTela() {
-  try { if (win && !win.isDestroyed()) win.webContents.send('atualizacao', estadoAtualizacao); } catch (e) {}
+function avisarTela() { try { if (win && !win.isDestroyed()) win.webContents.send('atualizacao', estadoAtualizacao); } catch (e) {} }
+function setEstado(p) { estadoAtualizacao = { ...estadoAtualizacao, ...p }; avisarTela(); }
+const asarAtual = () => path.join(process.resourcesPath, 'app.asar');
+const asarNovo = () => path.join(process.resourcesPath, 'app.asar.novo');
+const infoNovo = () => path.join(process.resourcesPath, 'app.asar.novo.json');
+function maior(a, b) { // a > b ?
+  const pa = String(a).split('.').map(n => parseInt(n) || 0), pb = String(b).split('.').map(n => parseInt(n) || 0);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+  return false;
 }
-function setEstado(parcial) { estadoAtualizacao = { ...estadoAtualizacao, ...parcial }; avisarTela(); }
+async function baixarJson(url) {
+  const { net } = require('electron');
+  const r = await net.fetch(url, { headers: { 'User-Agent': 'ConectCell', 'Accept': 'application/vnd.github+json' }, cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' em ' + url);
+  return r.json();
+}
+async function baixarArquivo(url, destino, tamanho) {
+  const { net } = require('electron');
+  const r = await net.fetch(url, { headers: { 'User-Agent': 'ConectCell', 'Accept': 'application/octet-stream' } });
+  if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+  const tmp = destino + '.parcial';
+  const fd = ofs.openSync(tmp, 'w');
+  const hash = crypto.createHash('sha512');
+  let lidos = 0, ultimo = -1;
+  try {
+    const leitor = r.body.getReader();
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      const buf = Buffer.from(value);
+      ofs.writeSync(fd, buf); hash.update(buf); lidos += buf.length;
+      const pct = tamanho ? Math.floor(lidos * 100 / tamanho) : 0;
+      if (pct !== ultimo) { ultimo = pct; setEstado({ status: 'baixando', progresso: pct }); }
+    }
+  } finally { ofs.closeSync(fd); }
+  return { tmp, sha512: hash.digest('base64'), tamanho: lidos };
+}
+let verificando = false;
+async function verificarAtualizacao() {
+  if (!app.isPackaged || verificando || estadoAtualizacao.status === 'pronta') return;
+  verificando = true;
+  try {
+    setEstado({ status: 'verificando' });
+    const rel = await baixarJson('https://api.github.com/repos/' + REPO + '/releases/latest');
+    const assets = rel.assets || [];
+    const aInfo = assets.find(a => a.name === 'app-update.json'), aAsar = assets.find(a => a.name === 'app.asar');
+    if (!aInfo || !aAsar) { setEstado({ status: 'nenhuma' }); return; }
+    const info = await baixarJson(aInfo.browser_download_url);
+    if (!maior(info.version, app.getVersion())) { setEstado({ status: 'nenhuma' }); return; }
+    // já baixada antes?
+    try {
+      const j = JSON.parse(ofs.readFileSync(infoNovo(), 'utf8'));
+      if (j.version === info.version && ofs.existsSync(asarNovo())) { setEstado({ status: 'pronta', versao: info.version, progresso: 100 }); return; }
+    } catch (e) {}
+    logAtualizacao('baixando ' + info.version);
+    setEstado({ status: 'baixando', versao: info.version, progresso: 0 });
+    const d = await baixarArquivo(aAsar.browser_download_url, asarNovo(), info.size || aAsar.size);
+    if (info.sha512 && d.sha512 !== info.sha512) { try { ofs.unlinkSync(d.tmp); } catch (e) {} throw new Error('arquivo baixado não confere (sha512)'); }
+    try { ofs.unlinkSync(asarNovo()); } catch (e) {}
+    ofs.renameSync(d.tmp, asarNovo());
+    ofs.writeFileSync(infoNovo(), JSON.stringify({ version: info.version }));
+    logAtualizacao('pronta ' + info.version);
+    setEstado({ status: 'pronta', versao: info.version, progresso: 100 });
+  } catch (e) {
+    logAtualizacao('erro ' + (e && e.message || e));
+    if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'erro', erro: String(e && e.message || e) });
+  } finally { verificando = false; }
+}
+// Troca o app.asar depois que o app fecha (usa o cmd do próprio Windows) e, se pedido, reabre.
+function agendarTroca(reabrir) {
+  if (trocaAgendada || !ofs.existsSync(asarNovo())) return false;
+  trocaAgendada = true;
+  const novo = asarNovo(), atual = asarAtual(), exe = process.execPath, info = infoNovo();
+  const espera = 'ping -n 3 127.0.0.1 >nul';
+  const mover = `move /y "${novo}" "${atual}" >nul`;
+  let cmd = `${espera} & (${mover} || (${espera} & ${mover}) || (${espera} & ${espera} & ${mover})) & del /q "${info}" >nul 2>&1`;
+  if (reabrir) cmd += ` & start "" "${exe}"`;
+  logAtualizacao('trocando para ' + estadoAtualizacao.versao + (reabrir ? ' (reabrir)' : ' (ao fechar)'));
+  try {
+    spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${cmd}"`], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
+  } catch (e) { logAtualizacao('erro ao agendar troca: ' + e); trocaAgendada = false; return false; }
+  return true;
+}
 
 ipcMain.handle('app-versao', () => app.getVersion());
 ipcMain.handle('atualizacao-estado', () => estadoAtualizacao);
-ipcMain.handle('atualizacao-verificar', () => { try { if (updater) updater.checkForUpdates(); } catch (e) {} return estadoAtualizacao; });
+ipcMain.handle('atualizacao-verificar', async () => { await verificarAtualizacao(); return estadoAtualizacao; });
 ipcMain.handle('atualizacao-instalar', () => {
-  if (!updater || estadoAtualizacao.status !== 'pronta') return { ok: false };
-  logAtualizacao('instalar agora (botão) -> ' + estadoAtualizacao.versao);
-  setImmediate(() => { try { updater.quitAndInstall(true, true); } catch (e) { logAtualizacao('erro quitAndInstall: ' + e); } });
+  if (estadoAtualizacao.status !== 'pronta') return { ok: false };
+  if (!agendarTroca(true)) return { ok: false };
+  setTimeout(() => app.quit(), 300);
   return { ok: true };
 });
+// Ao fechar o app com atualização pronta, troca sozinho (na próxima abertura já está atualizado).
+app.on('will-quit', () => { if (estadoAtualizacao.status === 'pronta') agendarTroca(false); });
 
 function setupAutoUpdate() {
-  if (!app.isPackaged) return; // só no app instalado
-  try { updater = require('electron-updater').autoUpdater; } catch (e) { return; }
-  updater.autoDownload = true;
-  updater.autoInstallOnAppQuit = true; // também instala ao fechar o app
-  updater.logger = { info: m => logAtualizacao('info ' + m), warn: m => logAtualizacao('aviso ' + m), error: m => logAtualizacao('erro ' + m), debug: () => {} };
-
-  updater.on('checking-for-update', () => { if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'verificando' }); });
-  updater.on('update-not-available', () => { if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'nenhuma' }); });
-  updater.on('update-available', i => { logAtualizacao('disponível ' + (i && i.version)); setEstado({ status: 'baixando', versao: (i && i.version) || '', progresso: 0 }); });
-  updater.on('download-progress', p => setEstado({ status: 'baixando', progresso: Math.round((p && p.percent) || 0) }));
-  updater.on('update-downloaded', i => { logAtualizacao('baixada ' + (i && i.version)); setEstado({ status: 'pronta', versao: (i && i.version) || estadoAtualizacao.versao, progresso: 100 }); });
-  updater.on('error', e => { logAtualizacao('erro ' + (e && e.message || e)); if (estadoAtualizacao.status !== 'pronta') setEstado({ status: 'erro', erro: String(e && e.message || e) }); });
-
-  const check = () => { try { updater.checkForUpdates(); } catch (e) {} };
-  setTimeout(check, 5000);
-  setInterval(check, CHECK_EVERY);
-
-  // Se o PC ficar parado 5 min com a atualização pronta, instala em silêncio e reabre.
-  setInterval(() => {
-    try {
-      if (estadoAtualizacao.status === 'pronta' && powerMonitor.getSystemIdleTime() >= IDLE_SECONDS) {
-        logAtualizacao('instalando (PC ocioso) -> ' + estadoAtualizacao.versao);
-        updater.quitAndInstall(true, true);
-      }
-    } catch (e) {}
-  }, 60 * 1000);
+  if (!app.isPackaged) return;
+  // limpa sobras de downloads interrompidos
+  try { ofs.unlinkSync(asarNovo() + '.parcial'); } catch (e) {}
+  setTimeout(verificarAtualizacao, 8000);
+  setInterval(verificarAtualizacao, CHECK_EVERY);
 }
 
 app.whenReady().then(() => {

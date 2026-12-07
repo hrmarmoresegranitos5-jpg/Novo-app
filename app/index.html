@@ -204,6 +204,29 @@
   .upd-dot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 2px var(--bg2);display:none}
   .upd-dot.on{display:block}
   .app-ver{text-align:center;font-size:12px;color:var(--faint,#6e7d8c);margin:18px 0 4px}
+  .cli-sug{margin:-8px 0 10px}.cli-sug:empty{display:none}
+  .cli-op{display:flex;flex-direction:column;gap:2px;padding:10px 13px;border:1px solid var(--line);background:var(--surface);border-radius:12px;margin-bottom:6px;cursor:pointer}
+  .cli-op:hover{border-color:var(--b2)}.cli-op b{font-size:14px}.cli-op span{font-size:12px;color:var(--muted)}
+  .cli-card{font-size:13px;padding:11px 13px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--line2);margin:-4px 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .cli-card .ic-svg{width:15px;height:15px}.cli-gar{width:100%;color:var(--ok);font-weight:600}
+  .tb-op{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border:1px solid var(--line);background:var(--surface);border-radius:13px;margin-bottom:8px;cursor:pointer}
+  .tb-op:hover{border-color:var(--b2)}.tb-op b{display:block;font-size:14px}.tb-op span{font-size:12px;color:var(--muted)}.tb-v{font-weight:800;font-size:15px;color:var(--b2);white-space:nowrap}
+  .pc-add{display:flex;gap:8px;align-items:center;margin-bottom:8px}.pc-add select{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;font-size:14px}
+  .pc-add input{width:64px;background:var(--surface);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 8px;font:inherit;text-align:center}
+  .pc-add .btn{width:auto;padding:12px 14px;font-size:14px}
+  .pc-line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.pc-line span:first-child{flex:1}
+  .pc-line .gx{border:0;background:var(--surface2);color:var(--muted);width:32px;height:32px;border-radius:10px;cursor:pointer}
+  .pg-line{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:6px 0}
+  .hist-os{cursor:pointer}.hist-os:hover .k{color:var(--txt)}
+  .chk-row{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}.chk-row input{width:18px;height:18px}
+  .btn-sm{padding:12px;font-size:14px}
+  .av-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 6px;margin-bottom:16px}
+  .av-hd{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 2px 8px;color:var(--warn)}.av-hd .ic-svg{width:17px;height:17px}.av-hd span{color:var(--muted);font-size:12.5px}
+  .av-it{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:12px;margin-bottom:6px;background:var(--surface2);border-left:3px solid var(--faint)}
+  .av-it.av-danger{border-left-color:var(--danger)}.av-it.av-warn{border-left-color:var(--warn)}.av-it.av-info{border-left-color:var(--b2)}
+  .av-tx{flex:1;min-width:0;cursor:pointer}.av-tx b{display:block;font-size:13.5px}.av-tx span{font-size:12px;color:var(--muted)}
+  .av-it button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:700;background:var(--grad);color:#fff;cursor:pointer;white-space:nowrap}
+  .av-more{text-align:center;font-size:12.5px;color:var(--b2);padding:6px;cursor:pointer;font-weight:600}
   .hint{font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.45}
   .sheet{background:var(--bg2);width:100%;max-width:640px;max-height:95vh;overflow-y:auto;border-radius:26px 26px 0 0;
     border-top:1px solid var(--line);animation:up .28s cubic-bezier(.2,.85,.2,1);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -447,6 +470,7 @@
       <div class="view on" id="viewOs">
         <div class="hero" id="hero"></div>
         <div class="stats" id="stats"></div>
+        <div id="avisos"></div>
         <div class="search"><span class="si" id="si1"></span><input id="searchInput" placeholder="Buscar cliente, aparelho, IMEI…" oninput="render()"></div>
         <div class="chips" id="filterChips"></div>
         <div id="osList"></div>
@@ -458,6 +482,7 @@
       </div>
       <div class="view" id="viewCaixa">
         <div class="hero green" id="cxHero"></div>
+        <button class="btn btn-ghost" onclick="abrirRelatorio()" style="margin-bottom:14px">Relatório do mês</button>
         <div id="cxList"></div>
       </div>
     </div>
@@ -478,8 +503,9 @@
     <div class="sheet-head"><button class="icon-btn" onclick="closeForm()">✕</button><h2 id="formTitle">Nova ordem</h2></div>
     <div class="sheet-body">
       <div class="sec-title">Cliente</div>
-      <div class="field"><label>Nome do cliente</label><input id="f_cliente" placeholder="Ex: João da Silva"></div>
-      <div class="field"><label>WhatsApp</label><input id="f_fone" type="tel" placeholder="(74) 9 9999-9999"></div>
+      <div class="field"><label>Nome do cliente</label><input id="f_cliente" placeholder="Ex: João da Silva" autocomplete="off" oninput="sugerirCliente()"></div>
+      <div class="field"><label>WhatsApp</label><input id="f_fone" type="tel" placeholder="(74) 9 9999-9999" autocomplete="off" oninput="sugerirCliente()"></div>
+      <div class="cli-sug" id="cliSug"></div><div id="cliInfo"></div>
       <div class="sec-title">Aparelho</div>
       <div class="row2"><div class="field"><label>Marca</label><input id="f_marca" placeholder="Samsung" list="marcas"></div>
         <div class="field"><label>Modelo</label><input id="f_modelo" placeholder="A54"></div></div>
@@ -493,10 +519,18 @@
       <input type="file" id="photoGalInput" accept="image/*" style="display:none" onchange="addPhoto(event)">
       <div class="sec-title">Checklist de testes</div><div id="checklist"></div>
       <div class="sec-title">Valores e status</div>
-      <div class="row2"><div class="field"><label>Valor (R$)</label><input id="f_valor" type="number" inputmode="decimal" placeholder="0,00"></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="abrirTabela()" style="margin-bottom:12px">Buscar na tabela de preços</button>
+      <div class="row2"><div class="field"><label>Valor (R$)</label><input id="f_valor" type="number" inputmode="decimal" placeholder="0,00" oninput="renderPecasOS()"></div>
         <div class="field"><label>Tipo de serviço</label><select id="f_servico" onchange="pickServico()"></select></div></div>
       <div class="field"><label>Garantia (dias)</label><input id="f_garantia" type="number" inputmode="numeric" min="0" value="90" oninput="garHint()"></div>
       <div class="hint" id="f_gar_hint">Preenchida pelo tipo de serviço. Use 0 para serviço sem garantia.</div>
+      <div class="sec-title">Peças usadas</div>
+      <div id="pcsOS"></div>
+      <div class="pc-add"><select id="f_peca"></select><input id="f_peca_qtd" type="number" min="1" value="1" inputmode="numeric"><button type="button" class="btn btn-ghost" onclick="addPecaOS()">Adicionar</button></div>
+      <div class="hint" id="pcsResumo"></div>
+      <div id="sinalBox"><div class="sec-title">Sinal / entrada</div>
+        <div class="row2"><div class="field"><label>Valor do sinal (R$)</label><input id="f_sinal" type="number" inputmode="decimal" placeholder="0,00"></div>
+          <div class="field"><label>Forma</label><select id="f_sinal_forma"></select></div></div></div>
       <div class="field"><label>Status</label><div class="status-grid" id="statusGrid"></div></div>
       <button class="btn" id="saveOsBtn" onclick="saveOS()">Salvar OS</button>
     </div></div></div>
@@ -556,6 +590,18 @@
       <div class="field"><label>Tema</label><div class="seg" id="themeSeg"></div></div>
       <div class="field"><label>Cor de destaque</label><div class="accent-row" id="accentRow"></div></div>
 
+      <div class="sec-title">Tabela de preços</div>
+      <div class="hint" style="margin-top:0">Cadastre os preços que mais usa. Na ordem, toque em "Buscar na tabela de preços" e o valor, o serviço e a garantia são preenchidos.</div>
+      <datalist id="dlServicos"></datalist>
+      <div id="tbList"></div>
+      <button type="button" class="btn btn-ghost" onclick="addTbRow()" style="margin-bottom:6px">+ Adicionar preço</button>
+
+      <div class="sec-title">Pagamento e comprovantes</div>
+      <div class="field"><label>Chave Pix (vai no comprovante e na cobrança)</label><input id="c_pix" placeholder="CPF, CNPJ, telefone ou e-mail"></div>
+      <div class="field"><label>Termos do comprovante de entrada</label><textarea id="c_termos" rows="4"></textarea></div>
+      <label class="chk-row"><input type="checkbox" id="c_impent"> Ao criar uma ordem, imprimir o comprovante de entrada e a etiqueta</label>
+      <div class="field" style="margin-top:12px"><label>Avisar quando o aparelho pronto não for retirado em (dias)</label><input id="c_diasret" type="number" min="1" inputmode="numeric"></div>
+
       <div class="sec-title">Garantia por tipo de serviço</div>
       <div class="hint" style="margin-top:0">Escolha o tipo de serviço na ordem e a garantia é preenchida sozinha. Coloque 0 dias nos serviços que não têm garantia.</div>
       <div id="garList"></div>
@@ -579,7 +625,10 @@
       <button type="button" class="btn btn-ghost" onclick="testeTermica()" style="margin-bottom:15px">Imprimir teste</button>
 
       <button class="btn" onclick="saveConfig()">Salvar</button>
-      <div class="sec-title">Dados</div>
+      <div class="sec-title">Dados e backup</div>
+      <div class="hint" id="bkInfo" style="margin-top:0"></div>
+      <div class="btn-row" style="margin-bottom:9px"><button class="btn btn-ghost" onclick="fazerBackup(true)">Fazer backup agora</button>
+        <button class="btn btn-ghost" onclick="window.desktop&&window.desktop.backupAbrirPasta?window.desktop.backupAbrirPasta():exportData()">Abrir pasta</button></div>
       <button class="btn btn-ghost" onclick="exportData()" style="margin-bottom:9px">Backup (JSON)</button>
       <label class="btn btn-ghost">Importar backup<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
       <div class="app-ver" id="appVer"></div>
@@ -587,6 +636,7 @@
 
   <div class="pdfv" id="pdfView">
     <div class="pdfv-bar"><div class="t" id="pvTitle">Orçamento</div>
+      <span id="pvMes" style="display:none;gap:6px"><button onclick="mudarMesRel(-1)" title="Mês anterior">‹ Mês</button><button onclick="mudarMesRel(1)" title="Próximo mês">Mês ›</button></span>
       <button onclick="pvZoom()" id="pvZoomBtn">Ampliar</button>
       <button onclick="pvFull()" id="pvFullBtn">Tela cheia</button>
       <button onclick="pvBaixar()" class="pv-main" id="pvDl">Baixar PDF</button>
@@ -605,6 +655,18 @@
       <button class="btn btn-wa" onclick="abrirWa()" id="waGo"></button>
       <button class="btn btn-ghost" style="margin-top:9px" onclick="copiarWa()">Copiar mensagem</button>
     </div></div></div>
+
+  <div class="overlay" id="tbOverlay"><div class="sheet"><div class="grip"></div>
+    <div class="sheet-head"><button class="icon-btn" onclick="fecharTabela()">✕</button><h2>Tabela de preços</h2></div>
+    <div class="sheet-body"><div class="field"><input id="tbBusca" placeholder="Buscar serviço ou modelo (ex: tela A54)" oninput="filtrarTabela()"></div><div id="tbRes"></div></div></div></div>
+
+  <div class="overlay" id="pgOverlay"><div class="sheet"><div class="grip"></div>
+    <div class="sheet-head"><button class="icon-btn" onclick="fecharPagamento()">✕</button><h2>Registrar pagamento</h2></div>
+    <div class="sheet-body"><div class="hint" id="pgResumo" style="margin:0 0 14px;font-size:14px"></div>
+      <div class="field"><label>Valor recebido (R$)</label><input id="pg_val" type="number" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><label>Forma de pagamento</label><div class="wa-types" id="pgFormas"></div></div>
+      <div class="field"><label>Observação (opcional)</label><input id="pg_obs" placeholder="Ex: 2x no cartão"></div>
+      <button class="btn btn-ok" onclick="salvarPagamento()">Registrar no caixa</button></div></div></div>
 
   <div class="toast" id="toast"></div>
   <div id="printArea"></div>
@@ -659,8 +721,8 @@ function telaErroDados(){const d=document.createElement("div");
     <button onclick="location.reload()" style="border:0;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2f80ff,#13d1e6);cursor:pointer">Tentar de novo</button></div>`;
   document.body.appendChild(d)}
 function all(s){return new Promise((r,j)=>{try{const o=db.transaction(s,"readonly").objectStore(s).getAll();o.onsuccess=()=>r(o.result||[]);o.onerror=()=>j(o.error)}catch(e){j(e)}})}
-function put(s,o){return new Promise((r,j)=>{try{const q=db.transaction(s,"readwrite").objectStore(s).put(o);q.onsuccess=()=>r();q.onerror=()=>{toast("Erro ao salvar");j(q.error)}}catch(e){toast("Erro ao salvar");j(e)}})}
-function del(s,id){return new Promise((r,j)=>{try{const q=db.transaction(s,"readwrite").objectStore(s).delete(id);q.onsuccess=()=>r();q.onerror=()=>j(q.error)}catch(e){j(e)}})}
+function put(s,o){return new Promise((r,j)=>{try{const q=db.transaction(s,"readwrite").objectStore(s).put(o);q.onsuccess=()=>{agendarBackup();r()};q.onerror=()=>{toast("Erro ao salvar");j(q.error)}}catch(e){toast("Erro ao salvar");j(e)}})}
+function del(s,id){return new Promise((r,j)=>{try{const q=db.transaction(s,"readwrite").objectStore(s).delete(id);q.onsuccess=()=>{agendarBackup();r()};q.onerror=()=>j(q.error)}catch(e){j(e)}})}
 
 /* ---------- State ---------- */
 const STATUSES=[{k:"orcamento",t:"Orçamento",c:"b-orcamento",i:"receipt"},{k:"aprovado",t:"Aprovado",c:"b-aprovado",i:"check"},
@@ -791,7 +853,7 @@ function renderChips(){const counts={todos:allOS.length};STATUSES.forEach(s=>cou
   const chips=[{k:"todos",t:"Todas"},...STATUSES];
   $("filterChips").innerHTML=chips.map(c=>`<button class="chip ${activeFilter===c.k?'active':''}" onclick="setFilter('${c.k}')">${c.t}<span class="cnt">${counts[c.k]||0}</span></button>`).join("")}
 function setFilter(k){activeFilter=k;vib(8);renderChips();render()}
-function render(){renderHero();
+function render(){renderHero();renderAvisos();
   const open=allOS.filter(o=>o.status!=="entregue").length,conserto=allOS.filter(o=>o.status==="conserto").length,pronto=allOS.filter(o=>o.status==="pronto").length;
   $("stats").innerHTML=`<div class="stat"><div class="ic">${ic("clipboard")}</div><b class="count" data-count="${open}" data-key="s_open">${open}</b><span>Abertas</span></div>
     <div class="stat"><div class="ic" style="color:var(--warn)">${ic("wrench")}</div><b class="count" style="color:var(--warn)" data-count="${conserto}" data-key="s_cons">${conserto}</b><span>Conserto</span></div>
@@ -806,7 +868,7 @@ function render(){renderHero();
       <div class="thumb">${o.fotos&&o.fotos[0]?`<img src="${o.fotos[0]}">`:ic("phone")}</div>
       <div class="os-info"><div class="nm">${o.cliente||"Sem nome"}</div><div class="dv">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div>
         ${o.defeito?`<div class="svc">${ic("wrench")} ${o.defeito}</div>`:""}
-        <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${rel(o.criadoTs)}${o.status!=="entregue"&&daysIn(o.criadoTs)>=1?` <span class="age-pill">${daysIn(o.criadoTs)}d na loja</span>`:''}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}</div></div>
+        <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${rel(o.criadoTs)}${o.status!=="entregue"&&daysIn(o.criadoTs)>=1?` <span class="age-pill">${daysIn(o.criadoTs)}d na loja</span>`:''}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}${(o.status==="entregue"||o.status==="pronto")&&pagoOS(o)>0&&faltaOS(o)>0?` <span class="warn-pill">falta ${brl(faltaOS(o))}</span>`:''}</div></div>
       <div class="os-right"><div class="val">${brl(o.valor)}</div><div class="badge ${s.c}">${ic(s.i)}${s.t}</div></div></div>`}).join("")}
 
 /* ---------- OS form ---------- */
@@ -825,24 +887,45 @@ async function addPhoto(e){const f=e.target.files[0];if(!f)return;formPhotos.pus
 function delPhoto(i){formPhotos.splice(i,1);renderPhotos()}
 function openForm(){editId=null;formPhotos=[];formChecks={};formStatus="orcamento";vib(10);$("formTitle").textContent="Nova ordem";
   ["f_cliente","f_fone","f_marca","f_modelo","f_imei","f_senha","f_defeito","f_valor"].forEach(id=>$(id).value="");
-  $("f_garantia").value=config.garantiaPadrao||90;fillServicoSelect("");buildChecklist();buildStatusGrid("orcamento");renderPhotos();$("formOverlay").classList.add("open")}
+  $("f_garantia").value=config.garantiaPadrao||90;fillServicoSelect("");formPecas=[];fillPecaSelect();renderPecasOS();
+  $("f_sinal").value="";$("f_sinal_forma").innerHTML=FORMAS.map(f=>`<option>${f}</option>`).join("");$("sinalBox").style.display="";$("cliSug").innerHTML="";$("cliInfo").innerHTML="";
+  buildChecklist();buildStatusGrid("orcamento");renderPhotos();$("formOverlay").classList.add("open")}
 function closeForm(){$("formOverlay").classList.remove("open")}
 function editById(id){const o=allOS.find(x=>x.id===id);if(!o)return;closeDetail();
   editId=o.id;formPhotos=[...(o.fotos||[])];formChecks={...(o.checks||{})};formStatus=o.status;
   $("formTitle").textContent="Editar ordem #"+String(o.num).padStart(3,'0');
   $("f_cliente").value=o.cliente||"";$("f_fone").value=o.fone||"";$("f_marca").value=o.marca||"";$("f_modelo").value=o.modelo||"";
   $("f_imei").value=o.imei||"";$("f_senha").value=o.senha||"";$("f_defeito").value=o.defeito||"";$("f_valor").value=o.valor||"";$("f_garantia").value=(o.garantia===0||o.garantia)?o.garantia:90;fillServicoSelect(o.servico||"");
+  formPecas=(o.pecas||[]).map(p=>({...p}));fillPecaSelect();renderPecasOS();$("sinalBox").style.display="none";$("cliSug").innerHTML="";pintarCliInfo();
   buildChecklist();buildStatusGrid(o.status);renderPhotos();$("formOverlay").classList.add("open")}
 async function saveOS(){const cliente=$("f_cliente").value.trim();if(!cliente){toast("Informe o nome do cliente");return}
   let o=editId?allOS.find(x=>x.id===editId):{id:"os_"+Date.now(),num:nextNum(),criadoTs:Date.now()};const was=o.status;
+  const pecasAntes=editId?(o.pecas||[]):[];const novo=!editId;
   Object.assign(o,{cliente,fone:$("f_fone").value.trim(),marca:$("f_marca").value.trim(),modelo:$("f_modelo").value.trim(),
     imei:$("f_imei").value.trim(),senha:$("f_senha").value.trim(),defeito:$("f_defeito").value.trim(),
-    valor:parseFloat($("f_valor").value)||0,garantia:Math.max(0,parseInt($("f_garantia").value)||0),servico:$("f_servico").value,fotos:[...formPhotos],checks:{...formChecks},status:formStatus});
+    valor:parseFloat($("f_valor").value)||0,garantia:Math.max(0,parseInt($("f_garantia").value)||0),servico:$("f_servico").value,fotos:[...formPhotos],checks:{...formChecks},status:formStatus,pecas:formPecas.map(p=>({...p})),controlePagamento:novo?true:!!o.controlePagamento});
   if(formStatus==="entregue"&&was!=="entregue")o.entregaTs=Date.now();if(formStatus!=="entregue")o.entregaTs=null;
   if(!editId)o.hist=[{s:formStatus,ts:Date.now()}];else if(was!==formStatus){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:formStatus,ts:Date.now()})}
-  await put("os",o);closeForm();await load();vib(20);if(formStatus==="entregue"&&was!=="entregue")confetti();toast(editId?"OS atualizada ✓":"OS criada ✓")}
+  await put("os",o);await ajustarEstoque(pecasAntes,o.pecas);
+  const sinal=novo?(parseFloat($("f_sinal").value)||0):0;
+  if(sinal>0)await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`Sinal OS #${num3(o)} — ${o.cliente} (${$("f_sinal_forma").value})`,valor:sinal,cat:"Serviço",forma:$("f_sinal_forma").value,ts:Date.now(),osId:o.id});
+  closeForm();await load();vib(20);if(formStatus==="entregue"&&was!=="entregue")confetti();toast(editId?"OS atualizada ✓":"OS criada ✓");
+  if(novo){openDetail(o.id);if(config.imprimirEntrada){await comprovanteEntrada(o.id);await etiquetaAparelho(o.id)}}}
 
 /* ---------- OS detail ---------- */
+function blocoPagamento(o){const pg=pagamentosOS(o),pago=pagoOS(o),falta=faltaOS(o);
+  return `<div class="dv-block"><h3>Pagamento</h3>
+    <div class="kv"><span class="k">Total</span><span class="v">${brl(o.valor)}</span></div>
+    <div class="kv"><span class="k">Recebido</span><span class="v s-ok">${brl(pago)}</span></div>
+    <div class="kv"><span class="k">Falta receber</span><span class="v ${aReceberOS(o)>0?'s-bad':'s-ok'}">${aReceberOS(o)>0?brl(falta):(falta>0?"Não registrado":"Quitado")}</span></div>
+    ${pg.map(m=>`<div class="pg-line"><span>${fmtDT(m.ts)} · ${escH(m.forma||m.cat||"")}</span><b>${brl(m.valor)}</b></div>`).join("")}
+    ${falta>0?`<button class="btn btn-ok no-print" style="margin-top:10px" onclick="abrirPagamento('${o.id}')">${ic("wallet")} Registrar pagamento</button>`:""}</div>`}
+function blocoPecas(o){if(!(o.pecas&&o.pecas.length))return "";const c=custoPecasOS(o);
+  return `<div class="dv-block"><h3>Peças usadas</h3>${o.pecas.map(p=>`<div class="kv"><span class="k">${p.qtd}× ${escH(p.nome)}</span><span class="v">${brl(p.custo*p.qtd)}</span></div>`).join("")}
+    <div class="kv"><span class="k">Lucro do serviço</span><span class="v ${lucroOS(o)>=0?'s-ok':'s-bad'}">${brl(lucroOS(o))}</span></div></div>`}
+function blocoCliente(o){const outras=ordensDoCliente(o);if(!outras.length)return "";
+  return `<div class="dv-block"><h3>Histórico do cliente</h3>${outras.slice(0,6).map(x=>{const w=warrantyInfo(x);
+    return `<div class="kv hist-os" onclick="openDetail('${x.id}')"><span class="k">#${num3(x)} · ${escH(devOS(x))}${x.servico?" · "+escH(x.servico):""}</span><span class="v">${w?(w.valid?`<span class="ok-pill">garantia até ${fmtDate(w.end)}</span>`:"garantia vencida"):statusObj(x.status).t}</span></div>`}).join("")}</div>`}
 function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if(!o)return;
   const s=statusObj(o.status),w=warrantyInfo(o),idx=statusIdx(o.status);
   const steps=STATUSES.map((st,i)=>`<div class="step ${i<idx?'done':i===idx?'cur':''}"><div class="ball">${i<idx?'✓':i+1}</div><div class="t">${st.t}</div></div>`).join("");
@@ -870,6 +953,9 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
       ${o.servico?`<div class="kv"><span class="k">Serviço</span><span class="v">${escH(o.servico)}</span></div>`:""}
       ${!w?`<div class="kv"><span class="k">Garantia</span><span class="v">${garTxt(o)}</span></div>`:""}
       ${w?`<div class="kv"><span class="k">Garantia</span><span class="v">${w.valid?`<span class="ok-pill">${w.left} dias restantes</span>`:'<span class="warn-pill">vencida</span>'}</span></div>`:""}</div>
+    ${blocoPagamento(o)}
+    ${blocoPecas(o)}
+    ${blocoCliente(o)}
     <div class="dv-block"><h3>Defeito relatado</h3><div style="font-size:14px">${o.defeito||"—"}</div></div>
     <div class="dv-block"><h3>Checklist de testes</h3>${checkLines}</div>
     <div class="dv-block"><h3>Histórico</h3>${histHtml}</div>
@@ -877,8 +963,9 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
     <div class="no-print">
       <button class="btn btn-wa" onclick="sendWhats('${o.id}')">${ic("wa")} Avisar cliente + rastreio</button>
       <button class="btn" style="margin-top:9px" onclick="gerarOrcamento('${o.id}')">${ic("receipt")} Orçamento em PDF</button>
+      <div class="btn-row"><button class="btn btn-ghost" onclick="comprovanteEntrada('${o.id}')">${ic("receipt")} Comprovante de entrada</button>
+        <button class="btn btn-ghost" onclick="etiquetaAparelho('${o.id}')">${ic("layers")} Etiqueta do aparelho</button></div>
       <button class="btn btn-ok" style="margin-top:9px" onclick="comprovanteRetirada('${o.id}')">${ic("receipt")} Comprovante de retirada (térmica)</button>
-      ${o.status==="entregue"?`<button class="btn btn-ok" style="margin-top:9px" onclick="lancarCaixa('${o.id}')" ${jaNoCaixa?'disabled style="opacity:.5;margin-top:9px"':''}>${ic("wallet")} ${jaNoCaixa?'Já lançado no caixa':'Lançar '+brl(o.valor)+' no caixa'}</button>`:""}
       <div class="btn-row"><button class="btn btn-ghost" onclick="printOS('${o.id}')">${ic("receipt")} Comprovante</button>
         <button class="btn btn-ghost" onclick="editById('${o.id}')">${ic("pencil")} Editar</button></div>
       <div class="btn-row"><button class="btn btn-danger" onclick="delOS('${o.id}')">${ic("trash")} Excluir ordem</button></div></div>`;
@@ -889,7 +976,7 @@ async function quickStatus(id,k){const o=allOS.find(x=>x.id===id);const was=o.st
   if(was!==k){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:k,ts:Date.now()})}
   if(k==="entregue"&&!o.entregaTs)o.entregaTs=Date.now();if(k!=="entregue")o.entregaTs=null;
   await put("os",o);await load();openDetail(id);if(k==="entregue"&&was!=="entregue")confetti();toast("Status: "+statusObj(k).t)}
-async function delOS(id){if(!confirm("Excluir esta ordem? Não dá pra desfazer."))return;await del("os",id);closeDetail();await load();toast("Ordem excluída")}
+async function delOS(id){if(!confirm("Excluir esta ordem? Não dá pra desfazer."))return;const ox=allOS.find(x=>x.id===id);if(ox&&ox.pecas&&ox.pecas.length)await ajustarEstoque(ox.pecas,[]);await del("os",id);closeDetail();await load();toast("Ordem excluída")}
 async function lancarCaixa(id){const o=allOS.find(x=>x.id===id);if(!o)return;if(movs.some(m=>m.osId===o.id)){toast("Essa ordem já foi lançada");return}
   await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`Ordem #${String(o.num).padStart(3,'0')} — ${o.cliente}`,valor:+o.valor||0,cat:"Serviço",ts:Date.now(),osId:o.id});
   vib(20);await load();openDetail(id);toast("Lançado no caixa ✓")}
@@ -914,15 +1001,18 @@ function msgPadrao(o,st){const nome=(o.cliente||"").trim().split(/\s+/)[0]||"cli
     orcamento:`${oi}\n\nFizemos a avaliação do seu ${dev}.\n\nServiço: ${o.servico||o.defeito||"conserto"}\nValor: ${brl(o.valor)}\nGarantia: ${garTxt(o)}\n\nPodemos fazer o serviço?`,
     aprovado:`${oi}\n\nO serviço do seu ${dev} foi aprovado e já vamos começar.\n\nOrdem nº ${num}`,
     conserto:`${oi}\n\nSeu ${dev} está em conserto. Avisamos assim que ficar pronto.\n\nOrdem nº ${num}`,
-    pronto:`${oi}\n\nSeu ${dev} está pronto para retirada.\n\nValor: ${brl(o.valor)}\nOrdem nº ${num}`+(o.pin?`\n\nTraga o comprovante com a senha de retirada.`:""),
+    pronto:`${oi}\n\nSeu ${dev} está pronto para retirada.\n\nValor: ${brl(faltaOS(o)<(+o.valor||0)&&faltaOS(o)>0?faltaOS(o):o.valor)}${faltaOS(o)<(+o.valor||0)&&faltaOS(o)>0?" (saldo)":""}\nOrdem nº ${num}`+(o.pin?`\n\nTraga o comprovante com a senha de retirada.`:"")+(config.pix&&faltaOS(o)>0?`\n\nSe preferir, pague pelo Pix: ${config.pix}`:""),
+    lembrete:`${oi}\n\nSeu ${dev} está pronto desde ${fmtDate(tsStatus(o))} e ainda aguarda retirada.\n\nValor: ${brl(faltaOS(o)||o.valor)}\nOrdem nº ${num}\n\nPodemos esperar você hoje?`+(config.pix&&faltaOS(o)>0?`\n\nChave Pix: ${config.pix}`:""),
+    cobranca:`${oi}\n\nFicou um saldo de ${brl(faltaOS(o))} referente ao serviço no seu ${dev} (ordem nº ${num}).`+(config.pix?`\n\nChave Pix: ${config.pix}`:"")+`\n\nQualquer dúvida, é só chamar.`,
     entregue:`${oi}\n\nObrigado pela preferência!\n\n`+(garDias(o)>0?`Seu ${dev} tem garantia de ${garDias(o)} dias${w?`, até ${fmtDate(w.end)}`:""}, cobrindo o serviço realizado.`:`Este serviço não tem garantia.`)+`\n\nQualquer dúvida, é só chamar.`
   }[st]||oi}
-function sendWhats(id){const o=allOS.find(x=>x.id===id);if(!o)return;waO=o;waTipo=o.status;vib(10);
+function sendWhats(id,tipo){const o=allOS.find(x=>x.id===id);if(!o)return;waO=o;waTipo=tipo||o.status;vib(10);
   const site=temSiteRastreio();$("waLink").checked=site;$("waLink").disabled=!site;$("waLinkRow").style.opacity=site?"1":".5";
   $("waLinkHint").textContent="O cliente abre o link no celular e vê o andamento do conserto.";
   $("waGo").innerHTML=ic("wa")+(o.fone?" Abrir no WhatsApp":" Abrir no WhatsApp (sem número)");
   pintarWaTipos();$("waTxt").value=msgPadrao(o,waTipo);montarWa(true);$("waOverlay").classList.add("open")}
-function pintarWaTipos(){$("waTypes").innerHTML=STATUSES.map(st=>`<div class="status-opt ${waTipo===st.k?'sel':''}" onclick="trocarWaTipo('${st.k}')">${ic(st.i)}${st.t}</div>`).join("")}
+const WA_EXTRAS=[{k:"lembrete",t:"Lembrete de retirada",i:"bolt"},{k:"cobranca",t:"Cobrança",i:"wallet"}];
+function pintarWaTipos(){$("waTypes").innerHTML=[...STATUSES,...WA_EXTRAS].map(st=>`<div class="status-opt ${waTipo===st.k?'sel':''}" onclick="trocarWaTipo('${st.k}')">${ic(st.i)}${st.t}</div>`).join("")}
 function trocarWaTipo(k){waTipo=k;pintarWaTipos();$("waTxt").value=msgPadrao(waO,k);montarWa(true)}
 function montarWa(){const t=$("waTxt");let v=t.value.replace(/\n*Acompanhe o conserto: \S+\s*$/,"");
   if($("waLink").checked&&temSiteRastreio())v=v.replace(/\s+$/,"")+`\n\nAcompanhe o conserto: ${trackLink(waO)}`;t.value=v}
@@ -1020,7 +1110,10 @@ async function comprovanteRetirada(id){const o=allOS.find(x=>x.id===id);if(!o)re
     e.rule("=").bold(1).line("COMPROVANTE DE RETIRADA").bold(0).rule("=").align("l")
      .pair("Ordem No:",String(o.num).padStart(3,"0")).line()
      .align("c").line("Senha de retirada").bold(1).size(2,2).line(o.pin).size(1,1).bold(0).line().align("l")
-     .wrap("Cliente: "+(o.cliente||"-")).wrap("Aparelho: "+dev).pair("Entrada:",fmtDate(o.criadoTs)).pair("Garantia:",garTxt(o)).bold(1).pair("Valor:",brl(o.valor)).bold(0)
+     .wrap("Cliente: "+(o.cliente||"-")).wrap("Aparelho: "+dev).pair("Entrada:",fmtDate(o.criadoTs)).pair("Garantia:",garTxt(o)).bold(1).pair("Valor:",brl(o.valor)).bold(0);
+    if(pagoOS(o)>0)e.pair("Pago:",brl(pagoOS(o))).bold(1).pair("Falta:",faltaOS(o)>0?brl(faltaOS(o)):"Quitado").bold(0);
+    if(config.pix&&faltaOS(o)>0)e.wrap("Pix: "+config.pix);
+    e
      .rule().wrap("Guarde este comprovante. Apresente-o com a senha para retirar o aparelho.")
      .align("c").line().line(new Date().toLocaleString("pt-BR")).line("* * *").feed(4);
     vib(10);toast("Imprimindo…");if(await enviarTermica(e.bytes()))toast("Comprovante impresso ✓");return}
@@ -1090,12 +1183,14 @@ function buildOrcamentoHTML(o){const dev=[o.marca,o.modelo].filter(Boolean).join
     <div class="notes">• Orçamento válido por 7 dias.<br>• ${garDias(o)>0?`Garantia de ${garDias(o)} dias sobre o serviço após a entrega.`:"Este serviço não tem garantia."}<br>• Valores sujeitos a confirmação após análise técnica.</div>
     <div class="foot">${config.nome||""} • Orçamento gerado pelo sistema</div>
   </div>`;}
-let pvO=null,pvAmpliado=false;
+let pv={},pvAmpliado=false;
 const pvNome=o=>"Orcamento-"+String(o.num).padStart(4,"0")+".pdf";
-function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;pvO=o;pvAmpliado=false;vib(10);
-  $("pvTitle").textContent="Orçamento nº "+String(o.num).padStart(4,"0")+" — "+(o.cliente||"");
-  $("pvFrame").srcdoc=buildOrcamentoHTML(o);$("pvZoomBtn").textContent="Ampliar";
-  $("pdfView").classList.add("on");requestAnimationFrame(pvAjustar)}
+function abrirVisualizacao(cfg){pv=cfg;pvAmpliado=false;vib(10);$("pvTitle").textContent=cfg.titulo||"";
+  $("pvFrame").srcdoc=cfg.html;$("pvZoomBtn").textContent="Ampliar";$("pvMes").style.display=cfg.mes?"inline-flex":"none";
+  $("pvWa").style.display=cfg.semWhats?"none":"";$("pdfView").classList.add("on");requestAnimationFrame(pvAjustar)}
+function gerarOrcamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;const nome=(o.cliente||"").trim().split(/\s+/)[0]||"";
+  abrirVisualizacao({titulo:"Orçamento nº "+String(o.num).padStart(4,"0")+" — "+(o.cliente||""),html:buildOrcamentoHTML(o),arquivo:pvNome(o),fone:waNumero(o),
+    msg:`Olá${nome?", "+nome:""}! Segue o orçamento do seu ${devOS(o)}.`,web:enviar=>orcamentoWeb(o,enviar)})}
 function pvAjustar(){if(!$("pdfView").classList.contains("on"))return;const st=$("pvStage"),pg=$("pvPage"),wr=$("pvWrap");
   const aw=st.clientWidth-44,ah=st.clientHeight-44;
   const k=pvAmpliado?Math.max(.3,aw/794):Math.max(.2,Math.min(aw/794,ah/1123));
@@ -1105,19 +1200,15 @@ function pvZoom(){pvAmpliado=!pvAmpliado;$("pvZoomBtn").textContent=pvAmpliado?"
 function pvFull(){const el=$("pdfView");if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast("Tela cheia indisponível"))}
 function fecharPdfView(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$("pdfView").classList.remove("on");$("pvFrame").srcdoc=""}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("pdfView").classList.contains("on")&&!document.fullscreenElement)fecharPdfView()});
-async function pvSalvar(abrir){const o=pvO;if(!o)return null;
-  if(window.desktop&&window.desktop.gerarPdf){toast("Gerando PDF…");
-    try{const r=await window.desktop.gerarPdf(buildOrcamentoHTML(o),pvNome(o),{abrir});if(r&&r.ok)return r.path;toast("Não consegui gerar o PDF")}catch(e){toast("Não consegui gerar o PDF")}return null}
-  return "web"}
-async function pvBaixar(){const o=pvO;if(!o)return;
-  if(!(window.desktop&&window.desktop.gerarPdf)){await orcamentoWeb(o,false);return}
-  const pth=await pvSalvar(false);if(pth){window.desktop.mostrarNaPasta&&window.desktop.mostrarNaPasta(pth);toast("PDF salvo em Downloads ✓")}}
-async function pvEnviar(){const o=pvO;if(!o)return;
-  if(!(window.desktop&&window.desktop.gerarPdf)){await orcamentoWeb(o,true);return}
-  const pth=await pvSalvar(false);if(!pth)return;
-  window.desktop.mostrarNaPasta&&window.desktop.mostrarNaPasta(pth);
-  const nome=(o.cliente||"").trim().split(/\s+/)[0]||"",dv=[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho";
-  window.open(`https://wa.me/${waNumero(o)}?text=`+encodeURIComponent(`Olá${nome?", "+nome:""}! Segue o orçamento do seu ${dv}.`),"_blank");
+const temPdfDesktop=()=>!!(window.desktop&&window.desktop.gerarPdf);
+async function pvSalvar(){if(!pv.html)return null;toast("Gerando PDF…");
+  try{const r=await window.desktop.gerarPdf(pv.html,pv.arquivo||"documento.pdf",{abrir:false});if(r&&r.ok)return r.path;toast("Não consegui gerar o PDF")}catch(e){toast("Não consegui gerar o PDF")}return null}
+function pvImprimirNavegador(){try{$("pvFrame").contentWindow.focus();$("pvFrame").contentWindow.print()}catch(e){toast("Não consegui abrir a impressão")}}
+async function pvBaixar(){if(!temPdfDesktop()){if(pv.web)await pv.web(false);else pvImprimirNavegador();return}
+  const pth=await pvSalvar();if(pth){window.desktop.mostrarNaPasta&&window.desktop.mostrarNaPasta(pth);toast("PDF salvo em Downloads ✓")}}
+async function pvEnviar(){if(!temPdfDesktop()){if(pv.web)await pv.web(true);else pvImprimirNavegador();return}
+  const pth=await pvSalvar();if(!pth)return;window.desktop.mostrarNaPasta&&window.desktop.mostrarNaPasta(pth);
+  window.open(`https://wa.me/${pv.fone||""}?text=`+encodeURIComponent(pv.msg||""),"_blank");
   toast("PDF salvo. Arraste o arquivo para a conversa do WhatsApp.")}
 async function orcamentoWeb(o,enviar){
   toast("Gerando orçamento…");
@@ -1225,7 +1316,7 @@ function renderCaixa(){
   let html="",lastDay="";
   movs.forEach(m=>{const day=fmtDate(m.ts);if(day!==lastDay){html+=`<div class="date-sep">${day}</div>`;lastDay=day}
     html+=`<div class="mv ${m.tipo}" onclick="delMv('${m.id}')"><div class="mic">${ic(m.tipo==="in"?"down":"up")}</div>
-      <div class="md"><div class="d">${m.desc||(m.tipo==="in"?"Entrada":"Saída")}</div><div class="c">${m.cat||"—"}</div></div>
+      <div class="md"><div class="d">${m.desc||(m.tipo==="in"?"Entrada":"Saída")}</div><div class="c">${m.cat||"—"}${m.forma?" · "+m.forma:""}</div></div>
       <div class="mval">${m.tipo==="in"?"+":"–"} ${brln(m.valor)}</div></div>`});
   $("cxList").innerHTML=html}
 function buildSeg(){$("mvSeg").innerHTML=`<div class="status-opt ${mvTipo==="in"?"sel in":""}" onclick="mvPick('in')">${ic("down")} Entrada</div>
@@ -1249,7 +1340,8 @@ function pickVib(v){cfgDraft.vibrate=v;if(v){try{navigator.vibrate&&navigator.vi
 function openConfig(){$("c_nome").value=config.nome;$("c_contato").value=config.contato||"";$("c_fone").value=config.fone||"";$("c_trackbase").value=config.trackBase||"";
   cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false,tlogo:config.termicaLogo!==false};
   $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
-  garDraft=garantias().map(g=>({...g}));renderGarList();buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();detectarPortas(false);
+  garDraft=garantias().map(g=>({...g}));renderGarList();tbDraft=tabela().map(t=>({...t}));renderTbList();
+  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();detectarPortas(false);
   $("logoPrev").innerHTML=logo?`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`:MARK;$("configOverlay").classList.add("open")}
 function closeConfig(){$("configOverlay").classList.remove("open");applyPrefs()}
 async function setLogo(e){const f=e.target.files[0];if(!f)return;logo=await compress(f,240);localStorage.setItem("os_logo",logo);
@@ -1259,8 +1351,10 @@ function saveConfig(){config.nome=$("c_nome").value.trim()||"Minha Assistência"
   config.garantiaPadrao=parseInt($("c_gar").value)||90;config.minPadrao=parseInt($("c_min").value)||2;
   config.msgs=config.msgs||{};config.msgs.pronto=$("c_msg_pronto").value.trim();
   config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;
+  config.precos=tbDraft.map(t=>({servico:String(t.servico||"").trim(),modelo:String(t.modelo||"").trim(),valor:+t.valor||0})).filter(t=>t.servico||t.modelo);
+  config.pix=$("c_pix").value.trim();config.termos=$("c_termos").value.trim();config.imprimirEntrada=$("c_impent").checked;config.diasRetirada=Math.max(1,parseInt($("c_diasret").value)||7);
   config.garantias=garDraft.map(g=>({nome:String(g.nome||"").trim(),dias:Math.max(0,parseInt(g.dias)||0)})).filter(g=>g.nome);
-  localStorage.setItem("os_cfg",JSON.stringify(config));applyBrand();applyPrefs();$("configOverlay").classList.remove("open");toast("Salvo ✓")}
+  localStorage.setItem("os_cfg",JSON.stringify(config));applyBrand();applyPrefs();$("configOverlay").classList.remove("open");render();agendarBackup(1000);toast("Salvo ✓")}
 async function exportData(){const data={config,logo,os:await all("os"),pecas:await all("pecas"),caixa:await all("caixa")};
   const b=new Blob([JSON.stringify(data)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backup-os.json";a.click();toast("Backup gerado")}
 async function importData(e){const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
@@ -1301,6 +1395,204 @@ function renderTracking(code){let p;try{p=lerRastreio(code)}catch(e){$("track").
   $("track").classList.add("on");
   requestAnimationFrame(()=>setTimeout(()=>{const r=$("ring");if(r){r.style.transition="stroke-dashoffset 1.1s cubic-bezier(.3,.8,.3,1)";r.style.strokeDashoffset=off}},200))}
 
+/* =====================================================================
+   MÓDULOS 1.1: backup, clientes, tabela de preços, peças da OS,
+   pagamentos, impressões de entrada, avisos e relatório do mês
+   ===================================================================== */
+const FORMAS=["Pix","Dinheiro","Cartão de débito","Cartão de crédito"];
+const num3=o=>String(o.num).padStart(3,"0");
+const devOS=o=>[o.marca,o.modelo].filter(Boolean).join(" ")||"aparelho";
+const pagamentosOS=o=>movs.filter(m=>m.osId===o.id&&m.tipo==="in").sort((a,b)=>a.ts-b.ts);
+const pagoOS=o=>pagamentosOS(o).reduce((a,m)=>a+(+m.valor||0),0);
+const faltaOS=o=>Math.max(0,Math.round(((+o.valor||0)-pagoOS(o))*100)/100);
+// Ordens de antes do controle de pagamento (1.1) contam como pagas, a não ser que tenham pagamento registrado.
+const aReceberOS=o=>(o.controlePagamento||pagoOS(o)>0)?faltaOS(o):0;
+const custoPecasOS=o=>(o.pecas||[]).reduce((a,p)=>a+(+p.custo||0)*(+p.qtd||0),0);
+const lucroOS=o=>(+o.valor||0)-custoPecasOS(o);
+const soDig=t=>String(t||"").replace(/\D/g,"");
+
+/* ---------- Backup automático ---------- */
+let _bkTimer=null;
+function agendarBackup(ms){clearTimeout(_bkTimer);_bkTimer=setTimeout(fazerBackup,ms==null?60000:ms)}
+async function fazerBackup(manual){if(!(window.desktop&&window.desktop.backupSalvar)){if(manual)exportData();return}
+  try{const data={versao:1,geradoEm:new Date().toISOString(),config,logo,os:await all("os"),pecas:await all("pecas"),caixa:await all("caixa")};
+    const r=await window.desktop.backupSalvar(JSON.stringify(data));
+    if(r&&r.ok){localStorage.setItem("os_ultimo_backup",String(r.ts));pintarBackup();if(manual)toast("Backup feito ✓")}
+    else if(manual)toast("Não consegui fazer o backup")}catch(e){if(manual)toast("Não consegui fazer o backup")}}
+function pintarBackup(){const el=$("bkInfo");if(!el)return;const ts=+localStorage.getItem("os_ultimo_backup")||0;
+  el.textContent=!(window.desktop&&window.desktop.backupSalvar)?"No celular/navegador use \"Backup (JSON)\" para salvar uma cópia.":
+    ts?`Último backup: ${fmtDT(ts)}. É feito sozinho a cada alteração e guarda os últimos 30 dias em Documentos › Conect Cell Backups.`:"O backup é feito sozinho a cada alteração, em Documentos › Conect Cell Backups."}
+
+/* ---------- Clientes (a partir das ordens) ---------- */
+function chaveCliente(o){const f=soDig(o.fone);return f.length>=8?"f"+f.slice(-8):"n"+String(o.cliente||"").trim().toLowerCase()}
+function listaClientes(){const m=new Map();
+  allOS.forEach(o=>{if(!o.cliente)return;const k=chaveCliente(o);const c=m.get(k)||{k,nome:o.cliente,fone:o.fone||"",ordens:[]};
+    c.ordens.push(o);if(o.criadoTs>=Math.max(...c.ordens.map(x=>x.criadoTs))){c.nome=o.cliente;c.fone=o.fone||c.fone}m.set(k,c)});
+  return [...m.values()]}
+function ordensDoCliente(o){const k=chaveCliente(o);return allOS.filter(x=>x.id!==o.id&&chaveCliente(x)===k).sort((a,b)=>b.criadoTs-a.criadoTs)}
+function sugerirCliente(){if(editId){pintarCliInfo();return}
+  const nome=$("f_cliente").value.trim().toLowerCase(),fone=soDig($("f_fone").value);
+  if(nome.length<2&&fone.length<4){$("cliSug").innerHTML="";pintarCliInfo();return}
+  const lista=listaClientes().filter(c=>(nome.length>=2&&c.nome.toLowerCase().includes(nome))||(fone.length>=4&&soDig(c.fone).includes(fone))).slice(0,5);
+  $("cliSug").innerHTML=lista.map(c=>`<div class="cli-op" onclick="usarCliente('${c.k}')"><b>${escH(c.nome)}</b><span>${escH(c.fone||"sem telefone")} · ${c.ordens.length} ordem(ns)</span></div>`).join("");
+  pintarCliInfo()}
+function usarCliente(k){const c=listaClientes().find(x=>x.k===k);if(!c)return;$("f_cliente").value=c.nome;$("f_fone").value=c.fone;$("cliSug").innerHTML="";
+  const ult=c.ordens.sort((a,b)=>b.criadoTs-a.criadoTs)[0];if(ult&&!$("f_marca").value&&!$("f_modelo").value){$("f_marca").value=ult.marca||"";$("f_modelo").value=ult.modelo||""}
+  pintarCliInfo();vib(8)}
+function pintarCliInfo(){const box=$("cliInfo");if(!box)return;const fake={id:editId||"_novo",cliente:$("f_cliente").value,fone:$("f_fone").value};
+  if(!fake.cliente.trim()){box.innerHTML="";return}
+  const outras=ordensDoCliente(fake);if(!outras.length){box.innerHTML="";return}
+  const gar=outras.map(o=>({o,w:warrantyInfo(o)})).filter(x=>x.w&&x.w.valid);
+  box.innerHTML=`<div class="cli-card">${ic("check")} Cliente já cadastrado · ${outras.length} ordem(ns) antes · última em ${fmtDate(outras[0].criadoTs)} (${escH(devOS(outras[0]))})`+
+    (gar.length?`<div class="cli-gar">${ic("warn")} Garantia ativa: ${gar.map(x=>`#${num3(x.o)} ${escH(x.o.servico||devOS(x.o))} até ${fmtDate(x.w.end)}`).join(" · ")}</div>`:"")+`</div>`}
+
+/* ---------- Tabela de preços ---------- */
+let tbDraft=[];
+const tabela=()=>Array.isArray(config.precos)?config.precos:[];
+function renderTbList(){$("tbList").innerHTML=tbDraft.map((t,i)=>`<div class="gar-row">
+  <input class="gn" list="dlServicos" value="${escA(t.servico)}" placeholder="Serviço" oninput="tbDraft[${i}].servico=this.value">
+  <input class="gn" value="${escA(t.modelo)}" placeholder="Modelo (ex: A54)" oninput="tbDraft[${i}].modelo=this.value">
+  <input class="gd" type="number" min="0" inputmode="decimal" value="${t.valor||""}" placeholder="R$" oninput="tbDraft[${i}].valor=parseFloat(this.value)||0">
+  <button type="button" class="gx" onclick="tbDraft.splice(${i},1);renderTbList()">✕</button></div>`).join("")||`<div class="hint" style="margin:0 0 10px">Nenhum preço ainda. Ex.: Troca de tela · A54 · 280.</div>`;
+  $("dlServicos").innerHTML=garantias().map(g=>`<option value="${escA(g.nome)}">`).join("")}
+function addTbRow(){tbDraft.push({servico:"",modelo:"",valor:0});renderTbList();const r=$("tbList").querySelectorAll(".gar-row");if(r.length)r[r.length-1].querySelector("input").focus()}
+function abrirTabela(){const q=[$("f_marca").value,$("f_modelo").value].join(" ").trim();$("tbBusca").value=$("f_modelo").value.trim();filtrarTabela();$("tbOverlay").classList.add("open");setTimeout(()=>$("tbBusca").focus(),50)}
+function fecharTabela(){$("tbOverlay").classList.remove("open")}
+function filtrarTabela(){const q=$("tbBusca").value.toLowerCase().trim();
+  const lista=tabela().map((t,i)=>({...t,i})).filter(t=>!q||(t.servico+" "+t.modelo).toLowerCase().includes(q));
+  $("tbRes").innerHTML=lista.length?lista.map(t=>`<div class="tb-op" onclick="aplicarPreco(${t.i})"><div><b>${escH(t.servico||"Serviço")}</b><span>${escH(t.modelo||"Qualquer modelo")}</span></div><div class="tb-v">${brl(t.valor)}</div></div>`).join("")
+    :`<div class="empty" style="padding:28px 10px">${tabela().length?"Nada encontrado para essa busca.":"A tabela está vazia. Cadastre os preços em Configurações › Tabela de preços."}</div>`}
+function aplicarPreco(i){const t=tabela()[i];if(!t)return;$("f_valor").value=t.valor||"";
+  if(t.servico){fillServicoSelect(t.servico);pickServico()}
+  if(t.modelo&&!$("f_modelo").value)$("f_modelo").value=t.modelo;fecharTabela();toast("Preço aplicado ✓")}
+
+/* ---------- Peças usadas na OS (baixa do estoque) ---------- */
+let formPecas=[];
+function fillPecaSelect(){$("f_peca").innerHTML=`<option value="">Escolher peça do estoque…</option>`+pecas.map(p=>`<option value="${p.id}">${escH(p.nome)} — ${+p.qtd||0} em estoque</option>`).join("")}
+function addPecaOS(){const id=$("f_peca").value;if(!id){toast("Escolha a peça");return}const p=pecas.find(x=>x.id===id);if(!p)return;
+  const q=Math.max(1,parseInt($("f_peca_qtd").value)||1);const ja=formPecas.find(x=>x.id===id);
+  if(ja)ja.qtd+=q;else formPecas.push({id,nome:p.nome,qtd:q,custo:+p.custo||0});
+  $("f_peca").value="";$("f_peca_qtd").value=1;renderPecasOS();vib(8)}
+function renderPecasOS(){const custo=formPecas.reduce((a,p)=>a+p.custo*p.qtd,0),val=parseFloat($("f_valor").value)||0;
+  $("pcsOS").innerHTML=formPecas.map((p,i)=>`<div class="pc-line"><span>${p.qtd}× ${escH(p.nome)}</span><span>${brl(p.custo*p.qtd)}</span><button type="button" class="gx" onclick="formPecas.splice(${i},1);renderPecasOS()">✕</button></div>`).join("");
+  $("pcsResumo").textContent=formPecas.length?`Custo das peças: ${brl(custo)} · Lucro do serviço: ${brl(val-custo)}`:"As peças escolhidas saem do estoque quando a ordem é salva."}
+async function ajustarEstoque(antes,depois){const d={};(antes||[]).forEach(p=>d[p.id]=(d[p.id]||0)-(+p.qtd||0));(depois||[]).forEach(p=>d[p.id]=(d[p.id]||0)+(+p.qtd||0));
+  const neg=[];for(const [id,q] of Object.entries(d)){if(!q)continue;const p=pecas.find(x=>x.id===id);if(!p)continue;p.qtd=(+p.qtd||0)-q;if(p.qtd<0)neg.push(p.nome);await put("pecas",p)}
+  if(neg.length)setTimeout(()=>toast("Atenção: estoque negativo de "+neg.join(", ")),900)}
+
+/* ---------- Pagamentos (sinal, saldo) ---------- */
+let pgOS=null,pgForma="Pix";
+function abrirPagamento(id){const o=allOS.find(x=>x.id===id);if(!o)return;pgOS=o;pgForma="Pix";
+  $("pgResumo").innerHTML=`Total ${brl(o.valor)} · Recebido ${brl(pagoOS(o))} · <b>Falta ${brl(faltaOS(o))}</b>`;
+  $("pg_val").value=faltaOS(o)||"";$("pg_obs").value="";pintarFormas();$("pgOverlay").classList.add("open");setTimeout(()=>$("pg_val").select(),60)}
+function pintarFormas(){$("pgFormas").innerHTML=FORMAS.map(f=>`<div class="status-opt ${pgForma===f?'sel':''}" onclick="pgForma='${f}';pintarFormas()">${f}</div>`).join("")}
+function fecharPagamento(){$("pgOverlay").classList.remove("open")}
+async function salvarPagamento(){const o=pgOS;if(!o)return;const v=parseFloat($("pg_val").value)||0;if(v<=0){toast("Informe o valor");return}
+  const pago=pagoOS(o),tipo=pago===0&&v<(+o.valor||0)&&o.status!=="entregue"?"Sinal":"Pagamento";
+  await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`${tipo} OS #${num3(o)} — ${o.cliente} (${pgForma})`,valor:v,cat:"Serviço",forma:pgForma,obs:$("pg_obs").value.trim(),ts:Date.now(),osId:o.id});
+  fecharPagamento();await load();openDetail(o.id);vib(20);toast("Pagamento registrado ✓")}
+
+/* ---------- Impressão térmica genérica (direta ou pela janela do Windows) ---------- */
+function opsParaEsc(e,ops){ops.forEach(op=>{const [t,a,b]=op;
+  if(t==="title")e.align("c").bold(1).line(a).bold(0).align("l");
+  else if(t==="big")e.align("c").bold(1).size(2,2).line(a).size(1,1).bold(0).align("l");
+  else if(t==="center")e.align("c").wrap(a).align("l");
+  else if(t==="pair")e.pair(a,b);
+  else if(t==="bpair")e.bold(1).pair(a,b).bold(0);
+  else if(t==="wrap")e.wrap(a);
+  else if(t==="rule")e.rule(a||"-");
+  else if(t==="blank")e.line();
+  else if(t==="sign")e.line().line().line("_".repeat(TW)).align("c").line(a).align("l")});return e}
+function opsParaHtml(ops){const L=t=>escH(t);return ops.map(op=>{const [t,a,b]=op;
+  if(t==="title")return `<div style="text-align:center;font-weight:bold;margin:3px 0">${L(a)}</div>`;
+  if(t==="big")return `<div style="text-align:center;font-weight:bold;font-size:20px;letter-spacing:2px;margin:4px 0">${L(a)}</div>`;
+  if(t==="center")return `<div style="text-align:center">${L(a)}</div>`;
+  if(t==="pair"||t==="bpair")return `<div style="display:flex;justify-content:space-between;gap:6px;${t==="bpair"?"font-weight:bold":""}"><span>${L(a)}</span><span>${L(b)}</span></div>`;
+  if(t==="wrap")return `<div>${L(a)}</div>`;
+  if(t==="rule")return `<div style="border-top:1px dashed #000;margin:5px 0"></div>`;
+  if(t==="blank")return `<div style="height:8px"></div>`;
+  if(t==="sign")return `<div style="margin-top:26px;border-top:1px solid #000;text-align:center;font-size:10px;padding-top:2px">${L(a)}</div>`;return ""}).join("")}
+async function imprimirOps(ops,{cabecalho=true}={}){
+  if(temTermicaDireta()&&config.termicaPorta){const e=cabecalho?await cabecalhoTermica(Esc()):Esc().init();opsParaEsc(e,ops).feed(4);toast("Imprimindo…");if(await enviarTermica(e.bytes()))toast("Impresso ✓");return}
+  let st=document.getElementById("termStyle");if(!st){st=document.createElement("style");st.id="termStyle";document.head.appendChild(st)}
+  st.textContent="@media print{@page{size:58mm auto;margin:3mm}}";
+  const cab=cabecalho?`${logo?`<div style="text-align:center"><img src="${logo}" style="width:36px;height:36px;object-fit:cover;border-radius:6px"></div>`:""}<div style="text-align:center;font-weight:bold;font-size:13px">${escH(config.nome||"")}</div>${config.contato?`<div style="text-align:center;font-size:10px">${escH(config.contato)}</div>`:""}${config.fone?`<div style="text-align:center;font-size:10px">${escH(config.fone)}</div>`:""}`:"";
+  $("printArea").innerHTML=`<div style="font-family:'Courier New',monospace;color:#000;width:52mm;margin:0 auto;font-size:11px;line-height:1.4">${cab}${opsParaHtml(ops)}</div>`;
+  setTimeout(()=>{window.print();setTimeout(()=>{st.textContent=""},800)},160)}
+const TERMOS_PADRAO="A loja não se responsabiliza por dados, fotos e arquivos do aparelho. Faça backup antes do serviço. Aparelhos não retirados em até 90 dias após o aviso de pronto poderão ser descartados ou vendidos para cobrir custos.";
+async function comprovanteEntrada(id){const o=allOS.find(x=>x.id===id);if(!o)return;
+  const defeitos=Object.entries(o.checks||{}).filter(([_,v])=>v==="bad").map(([k])=>k);
+  const ops=[["rule","="],["title","COMPROVANTE DE ENTRADA"],["rule","="],["pair","Ordem No:",num3(o)],["pair","Data:",fmtDT(o.criadoTs)],["blank"],
+    ["wrap","Cliente: "+(o.cliente||"-")]];if(o.fone)ops.push(["wrap","Telefone: "+o.fone]);
+  ops.push(["wrap","Aparelho: "+devOS(o)]);if(o.imei)ops.push(["wrap","IMEI: "+o.imei]);
+  ops.push(["wrap","Defeito: "+(o.defeito||"-")]);if(defeitos.length)ops.push(["wrap","Na entrada, com defeito: "+defeitos.join(", ")]);
+  ops.push(["rule"]);if(o.servico)ops.push(["wrap","Servico: "+o.servico]);
+  if(+o.valor)ops.push(["bpair","Valor:",brl(o.valor)]);const pg=pagoOS(o);if(pg)ops.push(["pair","Sinal pago:",brl(pg)],["bpair","Falta:",brl(faltaOS(o))]);
+  ops.push(["pair","Garantia:",garTxt(o)]);if(config.pix&&faltaOS(o)>0)ops.push(["wrap","Pix: "+config.pix]);
+  ops.push(["rule"],["wrap",config.termos||TERMOS_PADRAO],["sign","Assinatura do cliente"],["blank"],["center","Acompanhe pelo WhatsApp "+(config.fone||"")]);
+  vib(10);await imprimirOps(ops)}
+async function etiquetaAparelho(id){const o=allOS.find(x=>x.id===id);if(!o)return;
+  const ops=[["big","OS "+num3(o)],["center",(o.cliente||"").slice(0,32)],["center",devOS(o)],["rule"],["wrap","Defeito: "+(o.defeito||"-").slice(0,90)]];
+  if(o.senha)ops.push(["pair","Senha:",o.senha]);ops.push(["pair","Entrada:",fmtDate(o.criadoTs)]);if(o.fone)ops.push(["pair","Tel:",o.fone]);
+  vib(10);await imprimirOps(ops,{cabecalho:false})}
+
+/* ---------- Avisos (aparelho parado, cobrança, garantia) ---------- */
+let avisosAbertos=false;
+function tsStatus(o){const h=(o.hist||[]).filter(x=>x.s===o.status);return h.length?h[h.length-1].ts:o.criadoTs}
+function calcAvisos(){const out=[],D=86400000,dr=+config.diasRetirada||7;
+  allOS.forEach(o=>{const dias=Math.floor((Date.now()-tsStatus(o))/D);
+    if(o.status==="pronto"&&dias>=dr)out.push({o,p:1,cor:"danger",txt:`Pronto há ${dias} dias e não foi retirado`,bt:"Lembrar cliente",ac:`sendWhats('${o.id}','lembrete')`});
+    else if(o.status==="orcamento"&&dias>=3)out.push({o,p:2,cor:"warn",txt:`Orçamento sem resposta há ${dias} dias`,bt:"Cobrar resposta",ac:`sendWhats('${o.id}','orcamento')`});
+    else if((o.status==="aprovado"||o.status==="conserto")&&dias>=5)out.push({o,p:3,cor:"warn",txt:`Parada há ${dias} dias em "${statusObj(o.status).t}"`,bt:"Abrir",ac:`openDetail('${o.id}')`});
+    if(o.status==="entregue"&&aReceberOS(o)>0)out.push({o,p:1,cor:"danger",txt:`Entregue com ${brl(aReceberOS(o))} a receber`,bt:"Cobrar",ac:`sendWhats('${o.id}','cobranca')`});
+    const w=warrantyInfo(o);if(w&&w.valid&&w.left<=7)out.push({o,p:4,cor:"info",txt:`Garantia vence em ${w.left} dia(s)`,bt:"Abrir",ac:`openDetail('${o.id}')`})});
+  return out.sort((a,b)=>a.p-b.p)}
+function renderAvisos(){const el=$("avisos");if(!el)return;const av=calcAvisos();if(!av.length){el.innerHTML="";return}
+  const vis=avisosAbertos?av:av.slice(0,3);
+  el.innerHTML=`<div class="av-box"><div class="av-hd">${ic("warn")} <b>${av.length} aviso${av.length>1?"s":""}</b><span>precisam de atenção</span></div>`+
+    vis.map(a=>`<div class="av-it av-${a.cor}"><div class="av-tx" onclick="openDetail('${a.o.id}')"><b>#${num3(a.o)} ${escH(a.o.cliente||"")}</b><span>${escH(devOS(a.o))} · ${a.txt}</span></div><button onclick="event.stopPropagation();${a.ac}">${a.bt}</button></div>`).join("")+
+    (av.length>3?`<div class="av-more" onclick="avisosAbertos=!avisosAbertos;renderAvisos()">${avisosAbertos?"Mostrar menos":"Ver todos os "+av.length+" avisos"}</div>`:"")+`</div>`}
+
+/* ---------- Relatório do mês ---------- */
+let relMes=new Date();relMes.setDate(1);
+function abrirRelatorio(){relMes=new Date();relMes.setDate(1);mostrarRelatorio()}
+function mudarMesRel(d){relMes.setMonth(relMes.getMonth()+d);mostrarRelatorio()}
+function dadosRelatorio(ref){const ini=new Date(ref.getFullYear(),ref.getMonth(),1).getTime(),fim=new Date(ref.getFullYear(),ref.getMonth()+1,1).getTime();
+  const noMes=t=>t>=ini&&t<fim;const entregues=allOS.filter(o=>o.entregaTs&&noMes(o.entregaTs)),abertas=allOS.filter(o=>noMes(o.criadoTs));
+  const mm=movs.filter(m=>noMes(m.ts)),ent=mm.filter(m=>m.tipo==="in").reduce((a,m)=>a+(+m.valor||0),0),sai=mm.filter(m=>m.tipo==="out").reduce((a,m)=>a+(+m.valor||0),0);
+  const fat=entregues.reduce((a,o)=>a+(+o.valor||0),0),custo=entregues.reduce((a,o)=>a+custoPecasOS(o),0);
+  const porServ={};entregues.forEach(o=>{const k=o.servico||"Outros";porServ[k]=porServ[k]||{n:0,v:0};porServ[k].n++;porServ[k].v+=(+o.valor||0)});
+  const porForma={};mm.filter(m=>m.tipo==="in").forEach(m=>{const k=m.forma||"Não informado";porForma[k]=(porForma[k]||0)+(+m.valor||0)});
+  const aReceber=allOS.filter(o=>o.status==="entregue").reduce((a,o)=>a+aReceberOS(o),0);
+  return {ini,entregues,abertas,ent,sai,fat,custo,lucro:fat-custo,ticket:entregues.length?fat/entregues.length:0,porServ,porForma,aReceber}}
+function htmlRelatorio(ref){const d=dadosRelatorio(ref),mes=ref.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  const linhas=(obj,fmt)=>Object.entries(obj).sort((a,b)=>(b[1].v??b[1])-(a[1].v??a[1])).map(([k,v])=>`<tr><td>${escH(k)}</td>${fmt(v)}</tr>`).join("")||`<tr><td colspan="3" style="color:#8a97a6">Sem dados no mês</td></tr>`;
+  return `<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{color:#111b2a;width:794px}.hd{display:flex;align-items:center;gap:14px;padding:34px 44px 18px}.hd img{width:54px;height:54px;border-radius:12px;object-fit:cover}
+  .nm{font-size:20px;font-weight:800}.ct{font-size:11px;color:#6e7d8c;margin-top:3px}.band{background:linear-gradient(135deg,#2f80ff,#13d1e6);color:#fff;padding:10px 44px;display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+  .body{padding:24px 44px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.c{border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+  .c .l{font-size:9px;color:#6e7d8c;font-weight:700;letter-spacing:.5px}.c .v{font-size:19px;font-weight:800;margin-top:5px}.c .v.g{color:#12a06a}.c .v.b{color:#2f80ff}.c .v.r{color:#d64545}
+  h3{font-size:12px;color:#6e7d8c;letter-spacing:.5px;margin:18px 0 8px}table{width:100%;border-collapse:collapse}th{background:#f2f6fa;color:#6e7d8c;font-size:9px;text-align:left;padding:8px 10px;letter-spacing:.5px}
+  td{padding:9px 10px;font-size:12px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.foot{margin-top:30px;border-top:1px solid #e2e8f0;padding-top:8px;text-align:center;color:#8a97a6;font-size:9px}</style>
+  <div class="hd">${logo?`<img src="${logo}">`:""}<div><div class="nm">${escH(config.nome||"")}</div><div class="ct">${escH([config.contato,config.fone].filter(Boolean).join(" · "))}</div></div></div>
+  <div class="band"><span>RELATÓRIO DO MÊS</span><span style="text-transform:capitalize">${mes}</span></div>
+  <div class="body"><div class="cards">
+    <div class="c"><div class="l">FATURAMENTO (ENTREGUES)</div><div class="v b">${brl(d.fat)}</div></div>
+    <div class="c"><div class="l">LUCRO DOS SERVIÇOS</div><div class="v g">${brl(d.lucro)}</div></div>
+    <div class="c"><div class="l">TICKET MÉDIO</div><div class="v">${brl(d.ticket)}</div></div>
+    <div class="c"><div class="l">RECEBIDO NO CAIXA</div><div class="v g">${brl(d.ent)}</div></div>
+    <div class="c"><div class="l">SAÍDAS DO CAIXA</div><div class="v r">${brl(d.sai)}</div></div>
+    <div class="c"><div class="l">A RECEBER (ENTREGUES)</div><div class="v r">${brl(d.aReceber)}</div></div>
+    <div class="c"><div class="l">ORDENS ABERTAS NO MÊS</div><div class="v">${d.abertas.length}</div></div>
+    <div class="c"><div class="l">APARELHOS ENTREGUES</div><div class="v">${d.entregues.length}</div></div>
+    <div class="c"><div class="l">CUSTO DAS PEÇAS</div><div class="v">${brl(d.custo)}</div></div></div>
+    <h3>SERVIÇOS MAIS FEITOS</h3><table><thead><tr><th>SERVIÇO</th><th class="r">QTD</th><th class="r">VALOR</th></tr></thead><tbody>${linhas(d.porServ,v=>`<td class="r">${v.n}</td><td class="r">${brl(v.v)}</td>`)}</tbody></table>
+    <h3>RECEBIMENTOS POR FORMA DE PAGAMENTO</h3><table><thead><tr><th>FORMA</th><th class="r" colspan="2">VALOR</th></tr></thead><tbody>${linhas(d.porForma,v=>`<td class="r" colspan="2">${brl(v)}</td>`)}</tbody></table>
+    <div class="foot">${escH(config.nome||"")} • Relatório gerado em ${new Date().toLocaleString("pt-BR")}</div></div>`}
+function mostrarRelatorio(){const nome="Relatorio-"+relMes.getFullYear()+"-"+String(relMes.getMonth()+1).padStart(2,"0")+".pdf";
+  abrirVisualizacao({titulo:"Relatório de "+relMes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),html:htmlRelatorio(relMes),arquivo:nome,mes:true,
+    msg:`Relatório de ${relMes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})} da ${config.nome||"assistência"}.`})}
+
 /* ---------- Atualização (botão nas Configurações) ---------- */
 let estadoAtu={status:"nenhuma"};
 function pintarAtualizacao(e){estadoAtu=e||estadoAtu;const pronta=estadoAtu.status==="pronta";
@@ -1320,7 +1612,7 @@ async function iniciarAtualizacao(){const d=window.desktop;if(!d||!d.appVersao)r
 (async()=>{const h=location.hash;if(h.startsWith("#t=")||h.startsWith("#r=")){$("app").style.display="none";renderTracking(h);return}
   applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";applyBrand();
   try{await openDB();await load()}catch(e){console.error(e);telaErroDados()}
-  iniciarAtualizacao()})();
+  iniciarAtualizacao();agendarBackup(8000)})();
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t=")||location.hash.startsWith("#r="))location.reload()});
 </script>
 </body>

@@ -27,6 +27,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Publicar atualização sem instalador (app.asar)
+        shell: bash
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          ASAR=dist/win-unpacked/resources/app.asar
+          SHA=$(node -e "const c=require('crypto'),f=require('fs');process.stdout.write(c.createHash('sha512').update(f.readFileSync('$ASAR')).digest('base64'))")
+          SIZE=$(node -e "process.stdout.write(String(require('fs').statSync('$ASAR').size))")
+          echo "{\"version\":\"$VER\",\"sha512\":\"$SHA\",\"size\":$SIZE}" > app-update.json
+          cat app-update.json
+          gh release upload "v$VER" "$ASAR" app-update.json --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Backup do instalador na aba Actions
         uses: actions/upload-artifact@v4
         with:

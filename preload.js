@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('desktop', {
   atualizacaoVerificar: () => ipcRenderer.invoke('atualizacao-verificar'),
   atualizacaoInstalar: () => ipcRenderer.invoke('atualizacao-instalar'),
   onAtualizacao: (fn) => ipcRenderer.on('atualizacao', (e, estado) => fn(estado)),
+  backupSalvar: (json) => ipcRenderer.invoke('backup-salvar', { json }),
+  backupAbrirPasta: () => ipcRenderer.invoke('backup-abrir-pasta'),
   termicaPortas: () => ipcRenderer.invoke('termica-portas'),
   termicaImprimir: (porta, dados) => ipcRenderer.invoke('termica-imprimir', { porta, dados })
 });
