@@ -203,13 +203,13 @@ function maior(a, b) { // a > b ?
 }
 async function baixarJson(url) {
   const { net } = require('electron');
-  const r = await net.fetch(url, { headers: { 'User-Agent': 'ConectCell', 'Accept': 'application/vnd.github+json' }, cache: 'no-store' });
+  const r = await net.fetch(url, { headers: { 'User-Agent': 'ConectCell-Updater' }, cache: 'no-store' });
   if (!r.ok) throw new Error('HTTP ' + r.status + ' em ' + url);
   return r.json();
 }
 async function baixarArquivo(url, destino, tamanho) {
   const { net } = require('electron');
-  const r = await net.fetch(url, { headers: { 'User-Agent': 'ConectCell', 'Accept': 'application/octet-stream' } });
+  const r = await net.fetch(url, { headers: { 'User-Agent': 'ConectCell-Updater' }, cache: 'no-store' });
   if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
   const tmp = destino + '.parcial';
   const fd = ofs.openSync(tmp, 'w');
@@ -234,11 +234,9 @@ async function verificarAtualizacao() {
   verificando = true;
   try {
     setEstado({ status: 'verificando' });
-    const rel = await baixarJson('https://api.github.com/repos/' + REPO + '/releases/latest');
-    const assets = rel.assets || [];
-    const aInfo = assets.find(a => a.name === 'app-update.json'), aAsar = assets.find(a => a.name === 'app.asar');
-    if (!aInfo || !aAsar) { setEstado({ status: 'nenhuma' }); return; }
-    const info = await baixarJson(aInfo.browser_download_url);
+    // link público de download (sem a API do GitHub, que tem limite de acessos)
+    const base = 'https://github.com/' + REPO + '/releases/latest/download/';
+    const info = await baixarJson(base + 'app-update.json?t=' + Date.now());
     if (!maior(info.version, app.getVersion())) { setEstado({ status: 'nenhuma' }); return; }
     // já baixada antes?
     try {
@@ -247,7 +245,7 @@ async function verificarAtualizacao() {
     } catch (e) {}
     logAtualizacao('baixando ' + info.version);
     setEstado({ status: 'baixando', versao: info.version, progresso: 0 });
-    const d = await baixarArquivo(aAsar.browser_download_url, asarNovo(), info.size || aAsar.size);
+    const d = await baixarArquivo(base + 'app.asar', asarNovo(), info.size);
     if (info.sha512 && d.sha512 !== info.sha512) { try { ofs.unlinkSync(d.tmp); } catch (e) {} throw new Error('arquivo baixado não confere (sha512)'); }
     try { ofs.unlinkSync(asarNovo()); } catch (e) {}
     ofs.renameSync(d.tmp, asarNovo());

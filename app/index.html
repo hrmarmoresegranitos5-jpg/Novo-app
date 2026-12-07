@@ -623,7 +623,8 @@
         <div id="c_tport_info" style="font-size:12px;color:var(--muted);margin-top:7px">Pareie a impressora no Bluetooth do Windows e clique em Detectar.</div></div>
       <div class="field"><label>Velocidade da porta</label><select id="c_tbaud"><option value="9600">9600 (padrão)</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option></select></div>
       <div class="field"><label>Logo no comprovante</label><div class="seg" id="tlogoSeg"></div></div>
-      <button type="button" class="btn btn-ghost" onclick="testeTermica()" style="margin-bottom:15px">Imprimir teste</button>
+      <div class="btn-row" style="margin:0 0 15px"><button type="button" class="btn btn-ghost" onclick="testeTermica()">Imprimir teste</button>
+        <button type="button" class="btn btn-ghost" onclick="testarVelocidades()">Testar velocidades</button></div>
 
       <button class="btn" onclick="saveConfig()">Salvar</button>
       <div class="sec-title">Dados e backup</div>
@@ -1102,6 +1103,17 @@ async function testeTermica(){if(!temTermicaDireta()){toast("Disponível no apli
   e.rule().bold(1).line("TESTE DE IMPRESSAO").bold(0).wrap("Se voce esta lendo isto, a impressora esta pronta para os comprovantes.").line(new Date().toLocaleString("pt-BR")).rule().line("Impressora funcionando!").feed(4);
   toast("Imprimindo teste…");const ok=await enviarTermica(e.bytes());config.termicaPorta=antes;config.termicaBaud=antesB;
   if(ok){toast("Teste enviado ✓ — clique em Salvar");$("c_tport_info").textContent=`Impressora em ${porta}. Se saiu o papel, clique em Salvar.`}}
+
+async function testarVelocidades(){if(!temTermicaDireta()){toast("Disponível no aplicativo do computador");return}
+  const porta=$("c_tport").value;if(!porta){toast("Escolha a porta da impressora",true);return}
+  const antes=[config.termicaPorta,config.termicaBaud];config.termicaPorta=porta;let algum=false;
+  $("c_tport_info").textContent="Testando velocidades… veja qual linha sai legível no papel.";
+  for(const v of [9600,19200,38400,57600,115200]){config.termicaBaud=v;
+    const e=Esc().init().line().bold(1).line("VELOCIDADE "+v+" OK").bold(0).line("Escolha "+v+" nas Configuracoes").feed(2);
+    const r=await window.desktop.termicaImprimir(porta,b64(e.bytes()),v);if(r&&r.ok)algum=true}
+  config.termicaPorta=antes[0];config.termicaBaud=antes[1];
+  $("c_tport_info").textContent=algum?"Pronto. Escolha em \"Velocidade da porta\" o número que saiu legível no papel, clique em Imprimir teste e depois em Salvar.":"A porta não respondeu em nenhuma velocidade. Confira o cabo e se a impressora está ligada.";
+  toast(algum?"Teste enviado: veja o papel":"A impressora não respondeu",!algum)}
 
 /* ---------- Comprovante de retirada (impressora térmica 58mm) ---------- */
 async function comprovanteRetirada(id){const o=allOS.find(x=>x.id===id);if(!o)return;
