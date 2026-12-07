@@ -816,6 +816,7 @@
       <button class="btn btn-ghost" onclick="exportData()" style="margin-bottom:9px">Backup (JSON)</button>
       <label class="btn btn-ghost">Importar backup<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
       <div class="app-ver" id="appVer"></div>
+      <button type="button" class="btn btn-ghost" id="updCheckBtn" style="display:none;margin-top:8px" onclick="procurarAtualizacao()">Procurar atualização agora</button>
     </div></div></div>
 
   <div class="pdfv" id="pdfView">
@@ -2050,7 +2051,11 @@ function pintarAtualizacao(e){estadoAtu=e||estadoAtu;const pronta=estadoAtu.stat
 async function instalarAtualizacao(){if(!(window.desktop&&window.desktop.atualizacaoInstalar))return;
   const b=$("updBtn");b.disabled=true;b.textContent="Atualizando…";$("updSub").textContent="O sistema vai fechar e abrir de novo sozinho.";
   try{const r=await window.desktop.atualizacaoInstalar();if(!r||!r.ok){b.disabled=false;b.textContent="Atualizar agora";toast("Atualização ainda não está pronta")}}catch(e){b.disabled=false;b.textContent="Atualizar agora"}}
-async function iniciarAtualizacao(){const d=window.desktop;if(!d||!d.appVersao)return;
+async function procurarAtualizacao(){const d=window.desktop,bt=$("updCheckBtn");if(!d||!d.atualizacaoVerificar)return;bt.disabled=true;bt.textContent="Procurando…";
+  try{const e=await d.atualizacaoVerificar();pintarAtualizacao(e);const st=e&&e.status;
+    toast(st==="pronta"?"Nova versão pronta. Toque em Atualizar agora.":st==="baixando"?"Baixando a nova versão…":st==="erro"?"Não consegui procurar. Confira a internet.":"Você já está na versão mais nova",st==="erro")}
+  catch(x){toast("Não consegui procurar atualização",true)}finally{bt.disabled=false;bt.textContent="Procurar atualização agora"}}
+async function iniciarAtualizacao(){const d=window.desktop;if(!d||!d.appVersao)return;if($("updCheckBtn"))$("updCheckBtn").style.display="";
   try{const v=await d.appVersao();if($("appVer"))$("appVer").textContent="Conect Cell · versão "+v;
     const antes=localStorage.getItem("os_versao");if(antes&&antes!==v)setTimeout(()=>toast("Sistema atualizado para a versão "+v+" ✓"),900);
     localStorage.setItem("os_versao",v)}catch(e){}
@@ -2196,19 +2201,33 @@ function pintarNuvem(){const ss=nuvemSessao(),pend=Object.keys(nuvemFilaLer()).l
   const cls=!ss?"":nvEstado.st==="ok"?"ok":nvEstado.st==="err"?"err":nvEstado.st==="sync"?"sync":"";
   if(sd)sd.innerHTML=ss?`<span class="nv-dot ${cls}"></span>${nvEstado.st==="err"?"Nuvem com problema":pend?"Enviando "+pend+"…":"Nuvem em dia"}`:`<span class="nv-dot"></span>Nuvem desligada`;
   const b=$("nuvemBox");if(!b)return;
-  if(!ss){b.innerHTML=`<div class="nv-st"><span class="nv-dot"></span><div>Desligada<small>Ligue para usar o sistema também no celular, com os mesmos dados.</small></div></div>
-    <div class="field"><label>E-mail da conta da loja</label><input id="nvc_email" type="email" value="hrmarmoresegranitos5@gmail.com"></div>
-    <div class="field"><label>Senha da conta da loja</label><input id="nvc_senha" type="password" onkeydown="if(event.key==='Enter')conectarNuvem()"></div>
-    <button class="btn" onclick="conectarNuvem()">Ligar a nuvem</button>`;return}
-  b.innerHTML=`<div class="nv-st"><span class="nv-dot ${cls}"></span><div>${nvEstado.st==="err"?escH(nvEstado.msg):nvEstado.st==="sync"?"Sincronizando…":"Ligada e sincronizada"}<small>${escH(ss.email||"")} · última vez ${quandoTxt(nvEstado.ultima)}${pend?` · ${pend} para enviar`:""}</small></div></div>
+  if(!ss){const cria=nvModoCriar;if($("nvc_email")&&b.dataset.modo===String(cria))return;b.dataset.modo=String(cria);b.innerHTML=`<div class="nv-st"><span class="nv-dot"></span><div>Desligada<small>Ligue para usar o sistema também no celular, com os mesmos dados.</small></div></div>
+    <div class="seg" style="margin-bottom:12px"><div class="status-opt ${cria?'sel':''}" onclick="nvModoCriar=true;pintarNuvem()">Criar conta da loja</div><div class="status-opt ${cria?'':'sel'}" onclick="nvModoCriar=false;pintarNuvem()">Já tenho conta</div></div>
+    ${cria?`<div class="hint" style="margin-top:0">Use o e-mail do dono da loja. Esse e-mail e a senha vão ser o login do sistema no notebook e nos celulares.</div>`:""}
+    <div class="field"><label>E-mail do dono</label><input id="nvc_email" type="email" autocomplete="username" placeholder="seuemail@gmail.com"></div>
+    <div class="field"><label>${cria?"Crie uma senha (mínimo 8 caracteres)":"Senha da conta da loja"}</label><input id="nvc_senha" type="password" autocomplete="${cria?"new-password":"current-password"}" onkeydown="if(event.key==='Enter')conectarNuvem()"></div>
+    ${cria?`<div class="field"><label>Repita a senha</label><input id="nvc_senha2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')conectarNuvem()"></div>`:""}
+    <button class="btn" onclick="conectarNuvem()">${cria?"Criar conta e ligar a nuvem":"Ligar a nuvem"}</button>`;return}
+  b.dataset.modo="";b.innerHTML=`<div class="nv-st"><span class="nv-dot ${cls}"></span><div>${nvEstado.st==="err"?escH(nvEstado.msg):nvEstado.st==="sync"?"Sincronizando…":"Ligada e sincronizada"}<small>${escH(ss.email||"")} · última vez ${quandoTxt(nvEstado.ultima)}${pend?` · ${pend} para enviar`:""}</small></div></div>
     <div class="hint">Link do sistema no celular (dono e funcionário). Abra no celular, entre com a conta da loja e toque em "Adicionar à tela inicial".</div>
     <div class="nv-link"><span style="flex:1">${LINK_CELULAR}</span></div>
     <div class="btn-row"><button class="btn btn-ghost" onclick="copiarLinkCelular()">Copiar link</button><button class="btn btn-ghost" onclick="enviarLinkCelular()">Mandar no WhatsApp</button></div>
     <div class="btn-row" style="margin-top:8px"><button class="btn btn-ghost" onclick="nuvemSincronizar()">Sincronizar agora</button><button class="btn btn-ghost" onclick="desligarNuvem()">Desligar</button></div>
     ${"Notification" in window&&Notification.permission!=="granted"?`<button class="btn btn-ghost" style="margin-top:8px" onclick="pedirNotificacao()">Ativar avisos neste aparelho</button>`:""}`}
-async function conectarNuvem(){const e=$("nvc_email").value.trim(),p=$("nvc_senha").value;if(!e||!p){toast("Digite o e-mail e a senha da loja",true);return}
+let nvModoCriar=true;
+async function nuvemCriarConta(email,senha){const r=await fetch(SB_URL+"/auth/v1/signup",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password:senha})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.error||("HTTP "+r.status));
+  if(j.access_token){nuvemGuardar(j);return "ok"}return "confirmar"}
+async function conectarNuvem(){const e=$("nvc_email").value.trim(),p=$("nvc_senha").value;if(!e||!p){toast("Digite o e-mail e a senha",true);return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast("Confira o e-mail",true);return}
+  if(nvModoCriar){if(p.length<8){toast("A senha precisa ter pelo menos 8 caracteres",true);return}if(p!==$("nvc_senha2").value){toast("As duas senhas não são iguais",true);return}
+    try{const r=await nuvemCriarConta(e,p);
+      if(r==="confirmar"){nvModoCriar=false;pintarNuvem();$("nvc_email").value=e;toast("Conta criada. Abra o e-mail "+e+", confirme e depois toque em Ligar a nuvem.");return}
+      toast("Conta criada ✓ Enviando os dados…");localStorage.removeItem("os_nuvem_inicial");nuvemIniciar();pintarNuvem()}
+    catch(err){toast(/already|registered|exists/i.test(err.message)?"Esse e-mail já tem conta. Toque em \"Já tenho conta\".":/password/i.test(err.message)?"Senha fraca: use letras e números, com 8 ou mais caracteres":"Não criou a conta: "+err.message,true)}
+    return}
   try{await nuvemAuth("password",{email:e,password:p});$("nvc_senha").value="";toast("Nuvem ligada ✓ Enviando os dados…");localStorage.removeItem("os_nuvem_inicial");nuvemIniciar();pintarNuvem()}
-  catch(err){toast(/invalid/i.test(err.message)?"E-mail ou senha da loja incorretos":"Não conectou: "+err.message,true)}}
+  catch(err){toast(/not confirmed/i.test(err.message)?"Confirme o e-mail primeiro (veja a caixa de entrada)":/invalid/i.test(err.message)?"E-mail ou senha da loja incorretos":"Não conectou: "+err.message,true)}}
 function desligarNuvem(){if(!confirm("Desligar a nuvem neste aparelho? Os dados continuam aqui e na nuvem, mas param de sincronizar."))return;
   ["os_nuvem","os_nuvem_cursor","os_nuvem_inicial"].forEach(k=>localStorage.removeItem(k));clearInterval(nvTimer);nvEstado={st:"off",msg:"",ultima:0};pintarNuvem();toast("Nuvem desligada neste aparelho")}
 function copiarLinkCelular(){try{navigator.clipboard.writeText(LINK_CELULAR);toast("Link copiado ✓")}catch(e){toast(LINK_CELULAR)}}
@@ -2219,7 +2238,7 @@ function mostrarLoginNuvem(){$("nvLogo").innerHTML=logo?`<img src="${logo}">`:MA
 async function entrarNuvemTela(){const e=$("nv_email").value.trim(),p=$("nv_senha").value,btn=$("nvBtn");if(!e||!p){$("nvErr").textContent="Digite o e-mail e a senha";return}
   btn.disabled=true;btn.textContent="Entrando…";$("nvErr").textContent="";
   try{await nuvemAuth("password",{email:e,password:p});btn.textContent="Baixando as ordens…";await nuvemPuxar();localStorage.setItem("os_nuvem_inicial","1");location.reload()}
-  catch(err){$("nvErr").textContent=/invalid/i.test(err.message)?"E-mail ou senha incorretos":"Não foi possível entrar. Confira a internet.";btn.disabled=false;btn.textContent="Entrar"}}
+  catch(err){$("nvErr").textContent=/not confirmed/i.test(err.message)?"Confirme o e-mail da loja primeiro":/invalid/i.test(err.message)?"E-mail ou senha incorretos":"Não foi possível entrar. Confira a internet.";btn.disabled=false;btn.textContent="Entrar"}}
 setInterval(()=>{if($("configOverlay")&&$("configOverlay").classList.contains("open"))pintarNuvem()},5000);
 </script>
 </body>
