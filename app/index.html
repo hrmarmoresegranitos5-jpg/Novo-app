@@ -227,6 +227,38 @@
   .av-tx{flex:1;min-width:0;cursor:pointer}.av-tx b{display:block;font-size:13.5px}.av-tx span{font-size:12px;color:var(--muted)}
   .av-it button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:700;background:var(--grad);color:#fff;cursor:pointer;white-space:nowrap}
   .av-more{text-align:center;font-size:12.5px;color:var(--b2);padding:6px;cursor:pointer;font-weight:600}
+  body.func .so-dono{display:none !important}
+  .resp-pill{border-radius:20px;padding:2px 8px;font-weight:700;font-size:10.5px}.resp-pill.tecnico{background:rgba(155,107,255,.16);color:#b394ff}.resp-pill.func{background:rgba(23,207,134,.12);color:var(--ok)}
+  .due-pill{background:rgba(19,209,230,.12);color:var(--b2);border-radius:20px;padding:2px 8px;font-weight:700}.due-pill.hoje{background:rgba(255,171,46,.16);color:var(--warn)}
+  .os-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.os-tools .search{flex:1;min-width:220px;margin:0}
+  .os-tools select{background:var(--surface);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 12px;font:inherit;font-size:13.5px;font-weight:600}
+  .sug{display:flex;align-items:center;gap:10px;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--line2);font-size:13px}
+  .sug .ic-svg{width:16px;height:16px;color:var(--warn);flex:none}.sug span{flex:1}.sug small{display:block;color:var(--muted);font-size:11.5px}
+  .sug button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;background:var(--grad);color:#fff;cursor:pointer}
+  .low-banner{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:var(--r);background:rgba(255,77,106,.08);border:1px solid rgba(255,77,106,.35);margin-bottom:14px}
+  .low-banner .ic-svg{width:20px;height:20px;color:var(--danger);flex:none}.low-banner div{flex:1;min-width:0}.low-banner b{display:block;font-size:14px}.low-banner span{font-size:12px;color:var(--muted)}
+  .low-banner button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;font-size:13px;background:var(--grad);color:#fff;cursor:pointer;white-space:nowrap}
+  #lockScreen{position:fixed;inset:0;z-index:600;background:radial-gradient(1200px 600px at 50% -10%,rgba(47,128,255,.25),transparent),var(--bg);display:none;align-items:center;justify-content:center;padding:24px}
+  #lockScreen.on{display:flex;animation:ovIn .2s ease-out}
+  .lk{width:100%;max-width:380px;text-align:center;animation:popSheet .3s cubic-bezier(.2,.85,.25,1)}
+  .lk-logo{width:78px;height:78px;border-radius:22px;margin:0 auto 14px;overflow:hidden;display:grid;place-items:center;background:var(--grad);box-shadow:0 14px 34px rgba(47,128,255,.35)}
+  .lk-logo img{width:100%;height:100%;object-fit:cover}.lk-logo svg{width:40px;height:40px}
+  .lk h2{font-size:22px;margin-bottom:4px}.lk p{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .lk-op{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--txt);font:inherit;cursor:pointer;margin-bottom:10px;text-align:left;transition:transform .12s,border-color .15s}
+  .lk-op:hover{border-color:var(--b2)}.lk-op:active{transform:scale(.97)}.lk-op .ic-svg{width:26px;height:26px;color:var(--b2)}.lk-op b{display:block;font-size:16px}.lk-op span{font-size:12.5px;color:var(--muted)}
+  .lk input{width:100%;text-align:center;font-size:26px;letter-spacing:10px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--txt);margin-bottom:10px}
+  .lk-err{color:var(--danger);font-size:13px;min-height:18px;margin-bottom:8px}
+  .user-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--surface2);color:var(--muted);margin-left:6px}
+  .rs-hi{font-size:22px;font-weight:800;margin-bottom:14px}.rs-hi span{display:block;font-size:13px;color:var(--muted);font-weight:500;text-transform:capitalize}
+  .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .rs-c{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;animation:viewIn .3s cubic-bezier(.2,.8,.2,1) both}
+  .rs-c:nth-child(2){animation-delay:.04s}.rs-c:nth-child(3){animation-delay:.08s}.rs-c:nth-child(4){animation-delay:.12s}.rs-c:nth-child(n+5){animation-delay:.16s}
+  .rs-c b{display:block;font-size:21px;font-weight:800}.rs-c span{font-size:12px;color:var(--muted)}
+  #resumoBody h4{font-size:12px;color:var(--b2);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px}
+  .rs-it{padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-bottom:7px;cursor:pointer;animation:rowIn .25s both}
+  .rs-it b{display:block;font-size:14px}.rs-it span{font-size:12.5px;color:var(--muted)}
+  .rs-low,.rs-ok{display:flex;align-items:center;gap:8px;padding:12px 13px;border-radius:12px;margin-top:12px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .rs-low{background:rgba(255,77,106,.08);color:var(--danger)}.rs-ok{background:rgba(23,207,134,.1);color:var(--ok);cursor:default}.rs-low .ic-svg,.rs-ok .ic-svg{width:17px;height:17px}
   .hint{font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.45}
   .sheet{background:var(--bg2);width:100%;max-width:640px;max-height:95vh;overflow-y:auto;border-radius:26px 26px 0 0;
     border-top:1px solid var(--line);animation:up .28s cubic-bezier(.2,.85,.2,1);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -469,25 +501,28 @@
       <div class="side-nav">
         <button class="side-item on" id="side-os" onclick="setView('os')"><span class="sni" data-i="clipboard"></span> Ordens de serviço</button>
         <button class="side-item" id="side-estoque" onclick="setView('estoque')"><span class="sni" data-i="box"></span> Estoque</button>
-        <button class="side-item" id="side-caixa" onclick="setView('caixa')"><span class="sni" data-i="wallet"></span> Caixa</button>
+        <button class="side-item so-dono" id="side-caixa" onclick="setView('caixa')"><span class="sni" data-i="wallet"></span> Caixa</button>
+        <button class="side-item" onclick="abrirResumo()"><span class="sni" data-i="bolt"></span> Resumo do dia</button>
       </div>
       <button class="side-cta" id="sideCta" onclick="fabAction()"></button>
-      <button class="side-set" onclick="openConfig()"><span class="sni" data-i="gear"></span> Configurações</button>
+      <button class="side-set so-dono" onclick="openConfig()"><span class="sni" data-i="gear"></span> Configurações</button>
+      <button class="side-set" onclick="trocarUsuario()"><span class="sni" data-i="phone"></span> Trocar usuário <span class="user-badge" id="userBadge">Dono</span></button>
     </aside>
     <div class="hdr">
       <div class="logo" id="hdrLogo"></div>
       <div class="tt"><h1 id="shopName">Minha Assistência</h1>
         <div class="sub"><span class="dot"></span> <span id="hdrSub">Ordens de serviço</span></div></div>
       <div class="spacer"></div>
-      <button class="icon-btn" id="cfgBtn" onclick="openConfig()"></button>
+      <button class="icon-btn so-dono" id="cfgBtn" onclick="openConfig()"></button>
     </div>
 
     <div class="wrap">
       <div class="view on" id="viewOs">
-        <div class="hero" id="hero"></div>
+        <div class="hero so-dono" id="hero"></div>
         <div class="stats" id="stats"></div>
         <div id="avisos"></div>
-        <div class="search"><span class="si" id="si1"></span><input id="searchInput" placeholder="Buscar cliente, aparelho, IMEI…" oninput="render()"></div>
+        <div class="os-tools"><div class="search"><span class="si" id="si1"></span><input id="searchInput" placeholder="Buscar cliente, telefone, aparelho, IMEI…" oninput="render()"></div>
+          <select id="osOrdem" onchange="render()" title="Ordenar"><option value="recentes">Mais recentes</option><option value="prazo">Prazo de entrega</option><option value="antigas">Mais antigas</option><option value="valor">Maior valor</option><option value="cliente">Cliente (A–Z)</option></select></div>
         <div class="chips" id="filterChips"></div>
         <div id="osList"></div>
       </div>
@@ -508,7 +543,7 @@
     <div class="nav">
       <button id="nav-os" class="on" onclick="setView('os')"><span class="ni" data-i="clipboard"></span>Ordens</button>
       <button id="nav-estoque" onclick="setView('estoque')"><span class="ni" data-i="box"></span>Estoque</button>
-      <button id="nav-caixa" onclick="setView('caixa')"><span class="ni" data-i="wallet"></span>Caixa</button>
+      <button id="nav-caixa" class="so-dono" onclick="setView('caixa')"><span class="ni" data-i="wallet"></span>Caixa</button>
     </div>
   </div>
 
@@ -524,7 +559,7 @@
       <div class="cli-sug" id="cliSug"></div><div id="cliInfo"></div>
       <div class="sec-title">Aparelho</div>
       <div class="row2"><div class="field"><label>Marca</label><input id="f_marca" placeholder="Samsung" list="marcas"></div>
-        <div class="field"><label>Modelo</label><input id="f_modelo" placeholder="A54"></div></div>
+        <div class="field"><label>Modelo</label><input id="f_modelo" placeholder="A54" oninput="sugerirPreco()"></div></div>
       <datalist id="marcas"><option>Samsung</option><option>Xiaomi</option><option>Motorola</option><option>Apple</option><option>Realme</option><option>Poco</option><option>LG</option></datalist>
       <div class="row2"><div class="field"><label>IMEI / Série</label><input id="f_imei" placeholder="Opcional"></div>
         <div class="field"><label>Senha / Padrão</label><input id="f_senha" placeholder="PIN, desenho…"></div></div>
@@ -538,6 +573,10 @@
       <button type="button" class="btn btn-ghost btn-sm" onclick="abrirTabela()" style="margin-bottom:12px">Buscar na tabela de preços</button>
       <div class="row2"><div class="field"><label>Valor (R$)</label><input id="f_valor" type="number" inputmode="decimal" placeholder="0,00" oninput="renderPecasOS()"></div>
         <div class="field"><label>Tipo de serviço</label><select id="f_servico" onchange="pickServico()"></select></div></div>
+      <div id="sugPreco"></div>
+      <div class="field"><label>Quem faz o serviço</label><div class="seg" id="respSeg"></div></div>
+      <div class="hint" id="respHint" style="margin-top:-8px"></div>
+      <div class="field"><label>Prazo de entrega</label><input id="f_prazo" type="date"></div>
       <div class="field"><label>Garantia (dias)</label><input id="f_garantia" type="number" inputmode="numeric" min="0" value="90" oninput="garHint()"></div>
       <div class="hint" id="f_gar_hint">Preenchida pelo tipo de serviço. Use 0 para serviço sem garantia.</div>
       <div class="sec-title">Peças usadas</div>
@@ -570,8 +609,10 @@
       <div class="field"><label>Nome da peça</label><input id="p_nome" placeholder="Ex: Tela iPhone 11"></div>
       <div class="row2"><div class="field"><label>Quantidade</label><input id="p_qtd" type="number" inputmode="numeric" placeholder="0"></div>
         <div class="field"><label>Estoque mínimo</label><input id="p_min" type="number" inputmode="numeric" value="2"></div></div>
-      <div class="row2"><div class="field"><label>Custo (R$)</label><input id="p_custo" type="number" inputmode="decimal" placeholder="0,00"></div>
-        <div class="field"><label>Preço venda (R$)</label><input id="p_preco" type="number" inputmode="decimal" placeholder="0,00"></div></div>
+      <div class="row2 so-dono"><div class="field"><label>Custo (R$)</label><input id="p_custo" type="number" inputmode="decimal" placeholder="0,00" oninput="pcCalc('custo')"></div>
+        <div class="field"><label>Margem de lucro (%)</label><input id="p_margem" type="number" inputmode="decimal" placeholder="Ex: 80" oninput="pcCalc('margem')"></div></div>
+      <div class="field"><label>Preço de venda (R$)</label><input id="p_preco" type="number" inputmode="decimal" placeholder="0,00" oninput="pcCalc('preco')"></div>
+      <div class="hint so-dono" id="pcCalcHint" style="margin-top:-8px">Digite o custo e a margem para calcular o preço, ou digite o preço direto.</div>
       <div class="btn-row"><button class="btn btn-ghost" onclick="savePc(true)">Salvar e nova</button>
         <button class="btn" onclick="savePc(false)">Salvar</button></div>
     </div></div></div>
@@ -606,6 +647,12 @@
       <div class="field"><label>Tema</label><div class="seg" id="themeSeg"></div></div>
       <div class="field"><label>Cor de destaque</label><div class="accent-row" id="accentRow"></div></div>
 
+      <div class="sec-title">Acesso (dono e funcionário)</div>
+      <div class="hint" id="acessoInfo" style="margin-top:0"></div>
+      <div class="field"><label>WhatsApp do técnico (dono), para receber os serviços</label><input id="c_fonetec" type="tel" placeholder="(74) 9 9999-9999"></div>
+      <div class="field"><label>Nova senha do dono (4 a 8 números)</label><input id="c_pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
+      <div class="btn-row" style="margin:-4px 0 6px"><button type="button" class="btn btn-ghost" onclick="salvarPinDono()">Salvar senha</button><button type="button" class="btn btn-ghost" id="rmPinBtn" onclick="removerPinDono()">Remover senha</button></div>
+
       <div class="sec-title">Tabela de preços</div>
       <div class="hint" style="margin-top:0">Cadastre os preços que mais usa. Na ordem, toque em "Buscar na tabela de preços" e o valor, o serviço e a garantia são preenchidos.</div>
       <datalist id="dlServicos"></datalist>
@@ -627,6 +674,7 @@
       <div class="row2">
         <div class="field"><label>Garantia padrão (dias)</label><input id="c_gar" type="number" inputmode="numeric" placeholder="90"></div>
         <div class="field"><label>Estoque mínimo padrão</label><input id="c_min" type="number" inputmode="numeric" placeholder="2"></div></div>
+      <div class="field"><label>Margem de lucro padrão das peças (%)</label><input id="c_margem" type="number" inputmode="decimal" placeholder="Ex: 80"></div>
       <div class="field"><label>Vibração ao tocar</label><div class="seg" id="vibSeg"></div></div>
 
       <div class="sec-title">Mensagem do WhatsApp (pronto)</div>
@@ -684,6 +732,20 @@
       <div class="field"><label>Forma de pagamento</label><div class="wa-types" id="pgFormas"></div></div>
       <div class="field"><label>Observação (opcional)</label><input id="pg_obs" placeholder="Ex: 2x no cartão"></div>
       <button class="btn btn-ok" onclick="salvarPagamento()">Registrar no caixa</button></div></div></div>
+
+  <div id="lockScreen"><div class="lk">
+    <div class="lk-logo" id="lockLogo"></div><h2 id="lockName"></h2><p>Quem está usando o sistema?</p>
+    <div id="lockChoice">
+      <button class="lk-op" onclick="travaDono()"><span id="lkIc1"></span><div><b>Dono</b><span>Acesso completo, com caixa e relatórios</span></div></button>
+      <button class="lk-op" onclick="entrarComo('func')"><span id="lkIc2"></span><div><b>Funcionário</b><span>Ordens, estoque e pagamentos</span></div></button></div>
+    <div id="lockPinBox" style="display:none"><input id="lockPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')travaEntrarDono()">
+      <div class="lk-err" id="lockErr"></div><button class="btn" onclick="travaEntrarDono()">Entrar</button>
+      <button class="btn btn-ghost" style="margin-top:9px" onclick="travaVoltar()">Voltar</button></div>
+  </div></div>
+
+  <div class="overlay" id="resumoOverlay"><div class="sheet"><div class="grip"></div>
+    <div class="sheet-head"><button class="icon-btn" onclick="fecharResumo()">✕</button><h2>Resumo do dia</h2></div>
+    <div class="sheet-body"><div id="resumoBody"></div><button class="btn" style="margin-top:16px" onclick="fecharResumo()">Começar o dia</button></div></div></div>
 
   <div class="toast" id="toast"></div>
   <div id="printArea"></div>
@@ -791,7 +853,7 @@ function fillServicoSelect(sel){const lista=garantias();
   $("f_servico").innerHTML=`<option value="">Escolher…</option>`+lista.map(g=>`<option value="${escA(g.nome)}">${escH(g.nome)} — ${+g.dias>0?g.dias+" dias":"sem garantia"}</option>`).join("")
     +(sel&&!lista.some(g=>g.nome===sel)?`<option value="${escA(sel)}">${escH(sel)}</option>`:"");
   $("f_servico").value=sel||"";garHint()}
-function pickServico(){const g=garantias().find(x=>x.nome===$("f_servico").value);if(g)$("f_garantia").value=+g.dias||0;garHint()}
+function pickServico(){const g=garantias().find(x=>x.nome===$("f_servico").value);if(g)$("f_garantia").value=+g.dias||0;garHint();sugerirPreco()}
 function garHint(){const d=parseInt($("f_garantia").value)||0;$("f_gar_hint").textContent=d>0?`O cliente terá ${d} dias de garantia após a entrega.`:"Sem garantia para este serviço."}
 const escH=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const escA=escH;
@@ -844,7 +906,7 @@ function paintStatic(){
 }
 
 /* ---------- Views ---------- */
-function setView(v){view=v;vib(8);
+function setView(v){if(v==="caixa"&&!soDono("ver o caixa"))return;view=v;vib(8);
   ["os","estoque","caixa"].forEach(x=>{$("view"+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle("on",x===v);
     $("nav-"+x).classList.toggle("on",x===v);if($("side-"+x))$("side-"+x).classList.toggle("on",x===v)});
   $("hdrSub").textContent={os:"Ordens de serviço",estoque:"Estoque de peças",caixa:"Controle de caixa"}[v];
@@ -867,7 +929,9 @@ function renderHero(){const D=86400000,days=[];
     <div class="split"><div><div class="lbl2">Ticket médio</div><div class="v2">${brl(ticket)}</div></div>
       <div><div class="lbl2">Entregues no mês</div><div class="v2">${cnt}</div></div></div>`}
 function renderChips(){const counts={todos:allOS.length};STATUSES.forEach(s=>counts[s.k]=allOS.filter(o=>o.status===s.k).length);
-  const chips=[{k:"todos",t:"Todas"},...STATUSES];
+  counts.atrasadas=allOS.filter(o=>{const p=prazoInfo(o);return p&&p.atrasada}).length;
+  counts.tecnico=allOS.filter(o=>o.resp==="tecnico"&&o.status!=="entregue"&&o.status!=="pronto").length;
+  const chips=[{k:"todos",t:"Todas"},{k:"tecnico",t:"Para o técnico"},...STATUSES,...(counts.atrasadas?[{k:"atrasadas",t:"Atrasadas"}]:[])];
   $("filterChips").innerHTML=chips.map(c=>`<button class="chip ${activeFilter===c.k?'active':''}" onclick="setFilter('${c.k}')">${c.t}<span class="cnt">${counts[c.k]||0}</span></button>`).join("")}
 function setFilter(k){activeFilter=k;vib(8);renderChips();render()}
 function render(){renderHero();renderAvisos();
@@ -878,14 +942,17 @@ function render(){renderHero();renderAvisos();
   runCounters();
   const q=$("searchInput").value.toLowerCase().trim();let list=allOS;
   if(activeFilter!=="todos")list=list.filter(o=>o.status===activeFilter);
-  if(q)list=list.filter(o=>[o.cliente,o.marca,o.modelo,o.imei,o.defeito].join(" ").toLowerCase().includes(q));
+  if(activeFilter==="atrasadas")list=allOS.filter(o=>{const p=prazoInfo(o);return p&&p.atrasada});
+  if(activeFilter==="tecnico")list=allOS.filter(o=>o.resp==="tecnico"&&o.status!=="entregue"&&o.status!=="pronto");
+  if(q){const qd=q.replace(/\D/g,"");list=list.filter(o=>[o.cliente,o.marca,o.modelo,o.imei,o.defeito,o.servico,"#"+num3(o)].join(" ").toLowerCase().includes(q)||(qd.length>=4&&soDig(o.fone).includes(qd)))}
+  list=ordenarLista(list);
   if(!list.length){$("osList").innerHTML=`<div class="empty"><div class="em">${ic("inbox")}</div>${allOS.length?'Nada encontrado.':'Nenhuma ordem ainda.<br>Toque em <b>Nova ordem</b>.'}</div>`;return}
   $("osList").innerHTML=list.map((o,i)=>{const s=statusObj(o.status),w=warrantyInfo(o);
     return `<div class="os-card" onclick="openDetail('${o.id}')" style="${i<12?`animation-delay:${i*0.02}s`:"animation:none"}"><div class="accent ${o.status==="conserto"?"a-conserto":""}" style="background:${ACCENT[o.status]}"></div>
       <div class="thumb">${o.fotos&&o.fotos[0]?`<img src="${o.fotos[0]}">`:ic("phone")}</div>
       <div class="os-info"><div class="nm">${o.cliente||"Sem nome"}</div><div class="dv">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div>
         ${o.defeito?`<div class="svc">${ic("wrench")} ${o.defeito}</div>`:""}
-        <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${rel(o.criadoTs)}${o.status!=="entregue"&&daysIn(o.criadoTs)>=1?` <span class="age-pill">${daysIn(o.criadoTs)}d na loja</span>`:''}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}${(o.status==="entregue"||o.status==="pronto")&&pagoOS(o)>0&&faltaOS(o)>0?` <span class="warn-pill">falta ${brl(faltaOS(o))}</span>`:''}</div></div>
+        <div class="meta"><span class="os-num">#${String(o.num).padStart(3,'0')}</span> ${rel(o.criadoTs)}${o.status!=="entregue"&&daysIn(o.criadoTs)>=1?` <span class="age-pill">${daysIn(o.criadoTs)}d na loja</span>`:''}${w&&!w.valid?' <span class="warn-pill">garantia vencida</span>':''}${pillPrazo(o)}${o.status!=="entregue"&&o.resp?` <span class="resp-pill ${o.resp}">${o.resp==="tecnico"?"Técnico":"Funcionário"}</span>`:""}${(o.status==="entregue"||o.status==="pronto")&&pagoOS(o)>0&&faltaOS(o)>0?` <span class="warn-pill">falta ${brl(faltaOS(o))}</span>`:''}</div></div>
       <div class="os-right"><div class="val">${brl(o.valor)}</div><div class="badge ${s.c}">${ic(s.i)}${s.t}</div></div></div>`}).join("")}
 
 /* ---------- OS form ---------- */
@@ -905,7 +972,7 @@ function delPhoto(i){formPhotos.splice(i,1);renderPhotos()}
 function openForm(){editId=null;formPhotos=[];formChecks={};formStatus="orcamento";vib(10);$("formTitle").textContent="Nova ordem";
   ["f_cliente","f_fone","f_marca","f_modelo","f_imei","f_senha","f_defeito","f_valor"].forEach(id=>$(id).value="");
   $("f_garantia").value=config.garantiaPadrao||90;fillServicoSelect("");formPecas=[];fillPecaSelect();renderPecasOS();
-  $("f_sinal").value="";$("f_sinal_forma").innerHTML=FORMAS.map(f=>`<option>${f}</option>`).join("");$("sinalBox").style.display="";$("cliSug").innerHTML="";$("cliInfo").innerHTML="";
+  $("f_sinal").value="";$("f_sinal_forma").innerHTML=FORMAS.map(f=>`<option>${f}</option>`).join("");$("sinalBox").style.display="";$("cliSug").innerHTML="";$("cliInfo").innerHTML="";$("f_prazo").value="";$("sugPreco").innerHTML="";formResp=ehDono()?"tecnico":"";pintarResp();
   buildChecklist();buildStatusGrid("orcamento");renderPhotos();$("formOverlay").classList.add("open")}
 function closeForm(){$("formOverlay").classList.remove("open")}
 function editById(id){const o=allOS.find(x=>x.id===id);if(!o)return;closeDetail();
@@ -913,20 +980,23 @@ function editById(id){const o=allOS.find(x=>x.id===id);if(!o)return;closeDetail(
   $("formTitle").textContent="Editar ordem #"+String(o.num).padStart(3,'0');
   $("f_cliente").value=o.cliente||"";$("f_fone").value=o.fone||"";$("f_marca").value=o.marca||"";$("f_modelo").value=o.modelo||"";
   $("f_imei").value=o.imei||"";$("f_senha").value=o.senha||"";$("f_defeito").value=o.defeito||"";$("f_valor").value=o.valor||"";$("f_garantia").value=(o.garantia===0||o.garantia)?o.garantia:90;fillServicoSelect(o.servico||"");
-  formPecas=(o.pecas||[]).map(p=>({...p}));fillPecaSelect();renderPecasOS();$("sinalBox").style.display="none";$("cliSug").innerHTML="";pintarCliInfo();
+  formPecas=(o.pecas||[]).map(p=>({...p}));fillPecaSelect();renderPecasOS();$("sinalBox").style.display="none";$("cliSug").innerHTML="";pintarCliInfo();$("f_prazo").value=o.prazo||"";sugerirPreco();formResp=o.resp||"";pintarResp();
   buildChecklist();buildStatusGrid(o.status);renderPhotos();$("formOverlay").classList.add("open")}
 async function saveOS(){const cliente=$("f_cliente").value.trim();if(!cliente){toast("Informe o nome do cliente");return}
   let o=editId?allOS.find(x=>x.id===editId):{id:"os_"+Date.now(),num:nextNum(),criadoTs:Date.now()};const was=o.status;
-  const pecasAntes=editId?(o.pecas||[]):[];const novo=!editId;
+  const pecasAntes=editId?(o.pecas||[]):[];const novo=!editId;const respAntes=o.resp||"";
+  if(!formResp){toast("Escolha quem faz o serviço: Eu faço ou Para o técnico",true);$("respSeg").scrollIntoView({block:"center",behavior:"smooth"});return}
   Object.assign(o,{cliente,fone:$("f_fone").value.trim(),marca:$("f_marca").value.trim(),modelo:$("f_modelo").value.trim(),
     imei:$("f_imei").value.trim(),senha:$("f_senha").value.trim(),defeito:$("f_defeito").value.trim(),
-    valor:parseFloat($("f_valor").value)||0,garantia:Math.max(0,parseInt($("f_garantia").value)||0),servico:$("f_servico").value,fotos:[...formPhotos],checks:{...formChecks},status:formStatus,pecas:formPecas.map(p=>({...p})),controlePagamento:novo?true:!!o.controlePagamento});
+    valor:parseFloat($("f_valor").value)||0,garantia:Math.max(0,parseInt($("f_garantia").value)||0),servico:$("f_servico").value,fotos:[...formPhotos],checks:{...formChecks},status:formStatus,prazo:$("f_prazo").value||"",resp:formResp,pecas:formPecas.map(p=>({...p})),controlePagamento:novo?true:!!o.controlePagamento});
   if(formStatus==="entregue"&&was!=="entregue")o.entregaTs=Date.now();if(formStatus!=="entregue")o.entregaTs=null;
   if(!editId)o.hist=[{s:formStatus,ts:Date.now()}];else if(was!==formStatus){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:formStatus,ts:Date.now()})}
   await put("os",o);await ajustarEstoque(pecasAntes,o.pecas);
   const sinal=novo?(parseFloat($("f_sinal").value)||0):0;
   if(sinal>0)await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`Sinal OS #${num3(o)} — ${o.cliente} (${$("f_sinal_forma").value})`,valor:sinal,cat:"Serviço",forma:$("f_sinal_forma").value,ts:Date.now(),osId:o.id});
+  if(formResp==="tecnico"&&respAntes!=="tecnico"){o.encTs=Date.now();o.hist=o.hist||[];o.hist.push({s:o.status,ts:Date.now(),nota:"Passada para o técnico"});await put("os",o)}
   closeForm();await load();vib(20);if(formStatus==="entregue"&&was!=="entregue")confetti();toast(editId?"OS atualizada ✓":"OS criada ✓");
+  if(formResp==="tecnico"&&respAntes!=="tecnico"&&!ehDono())avisarTecnico(o);
   if(novo){openDetail(o.id);if(config.imprimirEntrada){await comprovanteEntrada(o.id);await etiquetaAparelho(o.id)}}}
 
 /* ---------- OS detail ---------- */
@@ -938,8 +1008,8 @@ function blocoPagamento(o){const pg=pagamentosOS(o),pago=pagoOS(o),falta=faltaOS
     ${pg.map(m=>`<div class="pg-line"><span>${fmtDT(m.ts)} · ${escH(m.forma||m.cat||"")}</span><b>${brl(m.valor)}</b></div>`).join("")}
     ${falta>0?`<button class="btn btn-ok no-print" style="margin-top:10px" onclick="abrirPagamento('${o.id}')">${ic("wallet")} Registrar pagamento</button>`:""}</div>`}
 function blocoPecas(o){if(!(o.pecas&&o.pecas.length))return "";const c=custoPecasOS(o);
-  return `<div class="dv-block"><h3>Peças usadas</h3>${o.pecas.map(p=>`<div class="kv"><span class="k">${p.qtd}× ${escH(p.nome)}</span><span class="v">${brl(p.custo*p.qtd)}</span></div>`).join("")}
-    <div class="kv"><span class="k">Lucro do serviço</span><span class="v ${lucroOS(o)>=0?'s-ok':'s-bad'}">${brl(lucroOS(o))}</span></div></div>`}
+  return `<div class="dv-block"><h3>Peças usadas</h3>${o.pecas.map(p=>`<div class="kv"><span class="k">${p.qtd}× ${escH(p.nome)}</span><span class="v so-dono">${brl(p.custo*p.qtd)}</span></div>`).join("")}
+    <div class="kv so-dono"><span class="k">Lucro do serviço</span><span class="v ${lucroOS(o)>=0?'s-ok':'s-bad'}">${brl(lucroOS(o))}</span></div></div>`}
 function blocoCliente(o){const outras=ordensDoCliente(o);if(!outras.length)return "";
   return `<div class="dv-block"><h3>Histórico do cliente</h3>${outras.slice(0,6).map(x=>{const w=warrantyInfo(x);
     return `<div class="kv hist-os" onclick="openDetail('${x.id}')"><span class="k">#${num3(x)} · ${escH(devOS(x))}${x.servico?" · "+escH(x.servico):""}</span><span class="v">${w?(w.valid?`<span class="ok-pill">garantia até ${fmtDate(w.end)}</span>`:"garantia vencida"):statusObj(x.status).t}</span></div>`}).join("")}</div>`}
@@ -951,7 +1021,7 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
     return `<div class="chk-line"><span>${k}</span><span class="${m[1]}">${m[0]}</span></div>`}).join("")||'<div style="color:var(--faint);font-size:13px">Sem testes registrados</div>';
   const jaNoCaixa=movs.some(m=>m.osId===o.id);
   const hist=(o.hist&&o.hist.length)?o.hist:[{s:o.status,ts:o.criadoTs}];
-  const histHtml=hist.slice().reverse().map(h=>{const hs=statusObj(h.s);return `<div class="hx"><span class="hx-ic ${hs.c}">${ic(hs.i)}</span><div class="hx-t"><b>${hs.t}</b><span>${fmtDT(h.ts)}</span></div></div>`}).join("");
+  const histHtml=hist.slice().reverse().map(h=>{const hs=statusObj(h.s);return `<div class="hx"><span class="hx-ic ${hs.c}">${ic(h.nota?"bolt":hs.i)}</span><div class="hx-t"><b>${h.nota||hs.t}</b><span>${fmtDT(h.ts)}</span></div></div>`}).join("");
   $("detailBody").innerHTML=`
     <div class="dv-hero"><div class="ava">${ic("phone")}</div><div class="nm">${o.cliente}</div>
       <div class="dev">${[o.marca,o.modelo].filter(Boolean).join(" ")||"—"}</div><div class="val">${brl(o.valor)}</div>
@@ -967,6 +1037,8 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
       ${o.imei?`<div class="kv"><span class="k">IMEI/Série</span><span class="v">${o.imei}</span></div>`:""}
       ${o.senha?`<div class="kv"><span class="k">Senha</span><span class="v">${o.senha}</span></div>`:""}
       ${o.entregaTs?`<div class="kv"><span class="k">Entregue em</span><span class="v">${fmtDate(o.entregaTs)}</span></div>`:""}
+      <div class="kv"><span class="k">Quem faz</span><span class="v">${respPill(o)}</span></div>
+      ${o.prazo?`<div class="kv"><span class="k">Prazo de entrega</span><span class="v">${fmtISO(o.prazo)}${pillPrazo(o)}</span></div>`:""}
       ${o.servico?`<div class="kv"><span class="k">Serviço</span><span class="v">${escH(o.servico)}</span></div>`:""}
       ${!w?`<div class="kv"><span class="k">Garantia</span><span class="v">${garTxt(o)}</span></div>`:""}
       ${w?`<div class="kv"><span class="k">Garantia</span><span class="v">${w.valid?`<span class="ok-pill">${w.left} dias restantes</span>`:'<span class="warn-pill">vencida</span>'}</span></div>`:""}</div>
@@ -980,12 +1052,14 @@ function openDetail(id){currentId=id;vib(10);const o=allOS.find(x=>x.id===id);if
     <div class="no-print">
       <button class="btn btn-wa" onclick="sendWhats('${o.id}')">${ic("wa")} Avisar cliente</button>
       <button class="btn" style="margin-top:9px" onclick="gerarOrcamento('${o.id}')">${ic("receipt")} Orçamento em PDF</button>
+      ${o.status!=="entregue"?(o.resp==="tecnico"?`<button class="btn btn-ghost" style="margin-top:9px" onclick="mudarResp('${o.id}','func')">${ic("wrench")} Funcionário vai fazer</button>`:`<button class="btn" style="margin-top:9px;background:linear-gradient(135deg,#9b6bff,#c060e6)" onclick="mudarResp('${o.id}','tecnico')">${ic("bolt")} Passar para o técnico</button>`):""}
+      ${o.resp==="tecnico"&&o.status!=="entregue"?`<button class="btn btn-ghost" style="margin-top:9px" onclick="avisarTecnico(allOS.find(x=>x.id==='${o.id}'))">${ic("wa")} Avisar o técnico no WhatsApp</button>`:""}
       <div class="btn-row"><button class="btn btn-ghost" onclick="comprovanteEntrada('${o.id}')">${ic("receipt")} Comprovante de entrada</button>
         <button class="btn btn-ghost" onclick="etiquetaAparelho('${o.id}')">${ic("layers")} Etiqueta do aparelho</button></div>
       <button class="btn btn-ok" style="margin-top:9px" onclick="comprovanteRetirada('${o.id}')">${ic("receipt")} Comprovante de retirada (térmica)</button>
       <div class="btn-row"><button class="btn btn-ghost" onclick="printOS('${o.id}')">${ic("receipt")} Comprovante</button>
         <button class="btn btn-ghost" onclick="editById('${o.id}')">${ic("pencil")} Editar</button></div>
-      <div class="btn-row"><button class="btn btn-danger" onclick="delOS('${o.id}')">${ic("trash")} Excluir ordem</button></div></div>`;
+      <div class="btn-row so-dono"><button class="btn btn-danger" onclick="delOS('${o.id}')">${ic("trash")} Excluir ordem</button></div></div>`;
   $("detailOverlay").classList.add("open")}
 function closeDetail(){$("detailOverlay").classList.remove("open")}
 function viewImg(src){const w=window.open();w.document.write(`<body style="margin:0;background:#000"><img src="${src}" style="width:100%"></body>`)}
@@ -993,7 +1067,7 @@ async function quickStatus(id,k){const o=allOS.find(x=>x.id===id);const was=o.st
   if(was!==k){o.hist=o.hist||[{s:was,ts:o.criadoTs}];o.hist.push({s:k,ts:Date.now()})}
   if(k==="entregue"&&!o.entregaTs)o.entregaTs=Date.now();if(k!=="entregue")o.entregaTs=null;
   await put("os",o);await load();openDetail(id);if(k==="entregue"&&was!=="entregue")confetti();toast("Status: "+statusObj(k).t)}
-async function delOS(id){if(!confirm("Excluir esta ordem? Não dá pra desfazer."))return;const ox=allOS.find(x=>x.id===id);if(ox&&ox.pecas&&ox.pecas.length)await ajustarEstoque(ox.pecas,[]);await del("os",id);closeDetail();await load();toast("Ordem excluída")}
+async function delOS(id){if(!soDono("excluir ordens"))return;if(!confirm("Excluir esta ordem? Não dá pra desfazer."))return;const ox=allOS.find(x=>x.id===id);if(ox&&ox.pecas&&ox.pecas.length)await ajustarEstoque(ox.pecas,[]);await del("os",id);closeDetail();await load();toast("Ordem excluída")}
 async function lancarCaixa(id){const o=allOS.find(x=>x.id===id);if(!o)return;if(movs.some(m=>m.osId===o.id)){toast("Essa ordem já foi lançada");return}
   await put("caixa",{id:"cx_"+Date.now(),tipo:"in",desc:`Ordem #${String(o.num).padStart(3,'0')} — ${o.cliente}`,valor:+o.valor||0,cat:"Serviço",ts:Date.now(),osId:o.id});
   vib(20);await load();openDetail(id);toast("Lançado no caixa ✓")}
@@ -1015,8 +1089,8 @@ function msgPadrao(o,st){const nome=(o.cliente||"").trim().split(/\s+/)[0]||"cli
   if(config.msgs&&config.msgs[st])return config.msgs[st].replace(/{cliente}/g,nome).replace(/{aparelho}/g,dev).replace(/{valor}/g,brl(o.valor)).replace(/{loja}/g,loja).replace(/{garantia}/g,garTxt(o));
   const w=warrantyInfo(o);
   return {
-    orcamento:`${oi}\n\nFizemos a avaliação do seu ${dev}.\n\nServiço: ${o.servico||o.defeito||"conserto"}\nValor: ${brl(o.valor)}\nGarantia: ${garTxt(o)}\n\nPodemos fazer o serviço?`,
-    aprovado:`${oi}\n\nO serviço do seu ${dev} foi aprovado e já vamos começar.\n\nOrdem nº ${num}`,
+    orcamento:`${oi}\n\nFizemos a avaliação do seu ${dev}.\n\nServiço: ${o.servico||o.defeito||"conserto"}\nValor: ${brl(o.valor)}\nGarantia: ${garTxt(o)}${o.prazo?`\nPrevisão de entrega: ${fmtISO(o.prazo)}`:""}\n\nPodemos fazer o serviço?`,
+    aprovado:`${oi}\n\nO serviço do seu ${dev} foi aprovado e já vamos começar.${o.prazo?`\nPrevisão de entrega: ${fmtISO(o.prazo)}`:""}\n\nOrdem nº ${num}`,
     conserto:`${oi}\n\nSeu ${dev} está em conserto. Avisamos assim que ficar pronto.\n\nOrdem nº ${num}`,
     pronto:`${oi}\n\nSeu ${dev} está pronto para retirada.\n\nValor: ${brl(faltaOS(o)<(+o.valor||0)&&faltaOS(o)>0?faltaOS(o):o.valor)}${faltaOS(o)<(+o.valor||0)&&faltaOS(o)>0?" (saldo)":""}\nOrdem nº ${num}`+(o.pin?`\n\nTraga o comprovante com a senha de retirada.`:"")+(config.pix&&faltaOS(o)>0?`\n\nSe preferir, pague pelo Pix: ${config.pix}`:""),
     lembrete:`${oi}\n\nSeu ${dev} está pronto desde ${fmtDate(tsStatus(o))} e ainda aguarda retirada.\n\nValor: ${brl(faltaOS(o)||o.valor)}\nOrdem nº ${num}\n\nPodemos esperar você hoje?`+(config.pix&&faltaOS(o)>0?`\n\nChave Pix: ${config.pix}`:""),
@@ -1305,12 +1379,12 @@ function renderPecas(){
   const invest=pecas.reduce((a,p)=>a+(+p.qtd||0)*(+p.custo||0),0),potencial=pecas.reduce((a,p)=>a+(+p.qtd||0)*(+p.preco||0),0);
   const q=($("pcSearch").value||"").toLowerCase().trim();let list=pecas;if(q)list=list.filter(p=>p.nome.toLowerCase().includes(q));
   if(!list.length){$("pcList").innerHTML=`<div class="empty"><div class="em">${ic("box")}</div>${pecas.length?'Nada encontrado.':'Sem peças cadastradas.<br>Toque em <b>Peça</b>.'}</div>`;return}
-  const sumHtml=pecas.length?`<div class="pc-sum"><div class="b"><div class="l">Investido (custo)</div><div class="v">${brl(invest)}</div></div><div class="b"><div class="l">Potencial de venda</div><div class="v" style="color:var(--ok)">${brl(potencial)}</div></div></div>`:"";
+  const sumHtml=bannerEstoque()+(pecas.length?`<div class="pc-sum so-dono"><div class="b"><div class="l">Investido (custo)</div><div class="v">${brl(invest)}</div></div><div class="b"><div class="l">Potencial de venda</div><div class="v" style="color:var(--ok)">${brl(potencial)}</div></div></div>`:"");
   $("pcList").innerHTML=sumHtml+list.map(p=>{const isLow=(+p.qtd||0)<=(+p.min||0);const lucro=(+p.preco||0)-(+p.custo||0),mg=(+p.custo>0)?Math.round(lucro/p.custo*100):0;
     return `<div class="pc-card ${isLow?'low':''}" onclick="openPc('${p.id}')">${isLow?'<div class="accent"></div>':''}
       <div class="thumb">${p.foto?`<img src="${p.foto}">`:ic("chip")}</div><div class="pc-info"><div class="nm">${p.nome}</div>
-        <div class="sub">Custo ${brl(p.custo)} · Venda ${brl(p.preco)}</div>
-        ${(+p.preco||+p.custo)?`<div class="pc-mg">Lucro ${brl(lucro)}${mg?` · +${mg}%`:""}</div>`:""}</div>
+        <div class="sub"><span class="so-dono">Custo ${brl(p.custo)} · </span>Venda ${brl(p.preco)}</div>
+        ${(+p.preco||+p.custo)?`<div class="pc-mg so-dono">Lucro ${brl(lucro)}${mg?` · +${mg}%`:""}</div>`:""}</div>
       <div class="pc-right"><div class="pc-qtd" style="color:${isLow?'var(--danger)':'var(--txt)'}">${p.qtd||0}</div>
         ${isLow?'<div class="pc-low">repor</div>':'<div class="pc-un">un.</div>'}</div></div>`}).join("")}
 function renderPcPhotoBox(){$("pcPhotoBox").innerHTML=pcPhoto
@@ -1321,14 +1395,21 @@ function openPc(id){pcEditId=(typeof id==="string")?id:null;const p=pcEditId?pec
   $("pcTitle").textContent=p?"Editar peça":"Nova peça";$("pcDelBtn").style.display=p?"grid":"none";
   pcPhoto=p?(p.foto||""):"";renderPcPhotoBox();
   $("p_nome").value=p?p.nome:"";$("p_qtd").value=p?p.qtd:"";$("p_min").value=p?p.min:(config.minPadrao||2);$("p_custo").value=p?p.custo:"";$("p_preco").value=p?p.preco:"";
+  $("p_margem").value=p?((+p.custo>0&&+p.preco>0)?Math.round(((+p.preco/+p.custo)-1)*1000)/10:(p.margem??"")):(config.margemPadrao||"");pcCalc();
   $("pcOverlay").classList.add("open")}
 function closePc(){$("pcOverlay").classList.remove("open")}
 async function savePc(again){const nome=$("p_nome").value.trim();if(!nome){toast("Informe o nome da peça");return}
   let p=pcEditId?pecas.find(x=>x.id===pcEditId):{id:"pc_"+Date.now(),criadoTs:Date.now()};
-  Object.assign(p,{nome,foto:pcPhoto,qtd:parseInt($("p_qtd").value)||0,min:parseInt($("p_min").value)||0,custo:parseFloat($("p_custo").value)||0,preco:parseFloat($("p_preco").value)||0});
+  Object.assign(p,{nome,foto:pcPhoto,qtd:parseInt($("p_qtd").value)||0,min:parseInt($("p_min").value)||0,custo:parseFloat($("p_custo").value)||0,preco:parseFloat($("p_preco").value)||0,margem:parseFloat($("p_margem").value)||0});
   await put("pecas",p);await load();vib(18);
-  if(again){pcEditId=null;pcPhoto="";renderPcPhotoBox();["p_nome","p_qtd","p_custo","p_preco"].forEach(x=>$(x).value="");$("p_min").value=2;$("pcTitle").textContent="Nova peça";$("pcDelBtn").style.display="none";$("p_nome").focus();toast("Salva ✓ — próxima!")}
+  if(again){pcEditId=null;pcPhoto="";renderPcPhotoBox();["p_nome","p_qtd","p_custo","p_preco"].forEach(x=>$(x).value="");$("p_margem").value=config.margemPadrao||"";pcCalc();$("p_min").value=2;$("pcTitle").textContent="Nova peça";$("pcDelBtn").style.display="none";$("p_nome").focus();toast("Salva ✓ — próxima!")}
   else{closePc();toast(pcEditId?"Peça atualizada ✓":"Peça adicionada ✓")}}
+// Custo + margem calcula o preço; digitar o preço recalcula a margem.
+function pcCalc(origem){const c=parseFloat($("p_custo").value)||0,m=parseFloat($("p_margem").value),pr=parseFloat($("p_preco").value)||0,h=$("pcCalcHint");
+  if((origem==="custo"||origem==="margem")&&c>0&&!isNaN(m))$("p_preco").value=(Math.round(c*(1+m/100)*100)/100).toFixed(2).replace(/\.00$/,"");
+  else if(origem==="preco"&&c>0&&pr>0)$("p_margem").value=Math.round(((pr/c)-1)*1000)/10;
+  const c2=parseFloat($("p_custo").value)||0,p2=parseFloat($("p_preco").value)||0;
+  if(h)h.innerHTML=c2>0&&p2>0?`Lucro por unidade: <b style="color:${p2>=c2?'var(--ok)':'var(--danger)'}">${brl(p2-c2)}</b> · margem ${Math.round(((p2/c2)-1)*1000)/10}% sobre o custo`:"Digite o custo e a margem para calcular o preço, ou digite o preço direto."}
 async function delPc(){if(!pcEditId)return;if(!confirm("Excluir esta peça?"))return;await del("pecas",pcEditId);closePc();await load();toast("Peça excluída")}
 
 /* ---------- CAIXA ---------- */
@@ -1364,22 +1445,22 @@ function buildAccentRow(){$("accentRow").innerHTML=Object.entries(ACCENTS).map((
 function pickAccent(k){cfgDraft.accent=k;vib(8);buildAccentRow();applyAccent(k)}
 function buildVibSeg(){$("vibSeg").innerHTML=[[true,"Ligada"],[false,"Desligada"]].map(([v,l])=>`<div class="status-opt ${cfgDraft.vibrate===v?'sel':''}" onclick="pickVib(${v})">${l}</div>`).join("")}
 function pickVib(v){cfgDraft.vibrate=v;if(v){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}buildVibSeg()}
-function openConfig(){$("c_nome").value=config.nome;$("c_contato").value=config.contato||"";$("c_fone").value=config.fone||"";$("c_trackbase").value=config.trackBase||"";
+function openConfig(){if(!soDono("abrir as configurações"))return;$("c_nome").value=config.nome;$("c_contato").value=config.contato||"";$("c_fone").value=config.fone||"";$("c_trackbase").value=config.trackBase||"";
   cfgDraft={theme:config.theme||"dark",accent:config.accent||"azul",vibrate:config.vibrate!==false,tlogo:config.termicaLogo!==false};
-  $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
+  $("c_gar").value=config.garantiaPadrao||90;$("c_min").value=config.minPadrao||2;$("c_margem").value=config.margemPadrao||"";$("c_msg_pronto").value=(config.msgs&&config.msgs.pronto)||"";
   garDraft=garantias().map(g=>({...g}));renderGarList();tbDraft=tabela().map(t=>({...t}));renderTbList();
-  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();$("c_tbaud").value=String(config.termicaBaud||9600);detectarPortas(false);
+  $("c_pix").value=config.pix||"";$("c_termos").value=config.termos||TERMOS_PADRAO;$("c_impent").checked=!!config.imprimirEntrada;$("c_diasret").value=config.diasRetirada||7;pintarBackup();pintarAcesso();$("c_fonetec").value=config.foneTecnico||"";buildThemeSeg();buildAccentRow();buildVibSeg();buildTlogoSeg();$("c_tbaud").value=String(config.termicaBaud||9600);detectarPortas(false);
   $("logoPrev").innerHTML=logo?`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`:MARK;$("configOverlay").classList.add("open")}
 function closeConfig(){$("configOverlay").classList.remove("open");applyPrefs()}
 async function setLogo(e){const f=e.target.files[0];if(!f)return;logo=await compress(f,240);localStorage.setItem("os_logo",logo);
   $("logoPrev").innerHTML=`<img src="${logo}" style="width:100%;height:100%;border-radius:17px;object-fit:cover">`;applyBrand();toast("Logo atualizado ✓")}
 function saveConfig(){config.nome=$("c_nome").value.trim()||"Minha Assistência";config.contato=$("c_contato").value.trim();config.fone=$("c_fone").value.trim();config.trackBase=$("c_trackbase").value.trim();
   config.theme=cfgDraft.theme;config.accent=cfgDraft.accent;config.vibrate=cfgDraft.vibrate;
-  config.garantiaPadrao=parseInt($("c_gar").value)||90;config.minPadrao=parseInt($("c_min").value)||2;
+  config.garantiaPadrao=parseInt($("c_gar").value)||90;config.minPadrao=parseInt($("c_min").value)||2;config.margemPadrao=parseFloat($("c_margem").value)||0;
   config.msgs=config.msgs||{};config.msgs.pronto=$("c_msg_pronto").value.trim();
   config.termicaPorta=$("c_tport").value;config.termicaLogo=cfgDraft.tlogo;config.termicaBaud=parseInt($("c_tbaud").value)||9600;
   config.precos=tbDraft.map(t=>({servico:String(t.servico||"").trim(),modelo:String(t.modelo||"").trim(),valor:+t.valor||0})).filter(t=>t.servico||t.modelo);
-  config.pix=$("c_pix").value.trim();config.termos=$("c_termos").value.trim();config.imprimirEntrada=$("c_impent").checked;config.diasRetirada=Math.max(1,parseInt($("c_diasret").value)||7);
+  config.foneTecnico=$("c_fonetec").value.trim();config.pix=$("c_pix").value.trim();config.termos=$("c_termos").value.trim();config.imprimirEntrada=$("c_impent").checked;config.diasRetirada=Math.max(1,parseInt($("c_diasret").value)||7);
   config.garantias=garDraft.map(g=>({nome:String(g.nome||"").trim(),dias:Math.max(0,parseInt(g.dias)||0)})).filter(g=>g.nome);
   localStorage.setItem("os_cfg",JSON.stringify(config));applyBrand();applyPrefs();$("configOverlay").classList.remove("open");render();agendarBackup(1000);toast("Salvo ✓")}
 async function exportData(){const data={config,logo,os:await all("os"),pecas:await all("pecas"),caixa:await all("caixa")};
@@ -1501,8 +1582,8 @@ function addPecaOS(){const id=$("f_peca").value;if(!id){toast("Escolha a peça")
   if(ja)ja.qtd+=q;else formPecas.push({id,nome:p.nome,qtd:q,custo:+p.custo||0});
   $("f_peca").value="";$("f_peca_qtd").value=1;renderPecasOS();vib(8)}
 function renderPecasOS(){const custo=formPecas.reduce((a,p)=>a+p.custo*p.qtd,0),val=parseFloat($("f_valor").value)||0;
-  $("pcsOS").innerHTML=formPecas.map((p,i)=>`<div class="pc-line"><span>${p.qtd}× ${escH(p.nome)}</span><span>${brl(p.custo*p.qtd)}</span><button type="button" class="gx" onclick="formPecas.splice(${i},1);renderPecasOS()">✕</button></div>`).join("");
-  $("pcsResumo").textContent=formPecas.length?`Custo das peças: ${brl(custo)} · Lucro do serviço: ${brl(val-custo)}`:"As peças escolhidas saem do estoque quando a ordem é salva."}
+  $("pcsOS").innerHTML=formPecas.map((p,i)=>`<div class="pc-line"><span>${p.qtd}× ${escH(p.nome)}</span><span class="so-dono">${brl(p.custo*p.qtd)}</span><button type="button" class="gx" onclick="formPecas.splice(${i},1);renderPecasOS()">✕</button></div>`).join("");
+  $("pcsResumo").textContent=formPecas.length&&!ehDono()?"As peças escolhidas saem do estoque quando a ordem é salva.":formPecas.length?`Custo das peças: ${brl(custo)} · Lucro do serviço: ${brl(val-custo)}`:"As peças escolhidas saem do estoque quando a ordem é salva."}
 async function ajustarEstoque(antes,depois){const d={};(antes||[]).forEach(p=>d[p.id]=(d[p.id]||0)-(+p.qtd||0));(depois||[]).forEach(p=>d[p.id]=(d[p.id]||0)+(+p.qtd||0));
   const neg=[];for(const [id,q] of Object.entries(d)){if(!q)continue;const p=pecas.find(x=>x.id===id);if(!p)continue;p.qtd=(+p.qtd||0)-q;if(p.qtd<0)neg.push(p.nome);await put("pecas",p)}
   if(neg.length)setTimeout(()=>toast("Atenção: estoque negativo de "+neg.join(", ")),900)}
@@ -1555,7 +1636,7 @@ async function comprovanteEntrada(id){const o=allOS.find(x=>x.id===id);if(!o)ret
   ops.push(["wrap","Defeito: "+(o.defeito||"-")]);if(defeitos.length)ops.push(["wrap","Na entrada, com defeito: "+defeitos.join(", ")]);
   ops.push(["rule"]);if(o.servico)ops.push(["wrap","Servico: "+o.servico]);
   if(+o.valor)ops.push(["bpair","Valor:",brl(o.valor)]);const pg=pagoOS(o);if(pg)ops.push(["pair","Sinal pago:",brl(pg)],["bpair","Falta:",brl(faltaOS(o))]);
-  ops.push(["pair","Garantia:",garTxt(o)]);if(config.pix&&faltaOS(o)>0)ops.push(["wrap","Pix: "+config.pix]);
+  if(o.prazo)ops.push(["pair","Previsao:",fmtISO(o.prazo)]);ops.push(["pair","Garantia:",garTxt(o)]);if(config.pix&&faltaOS(o)>0)ops.push(["wrap","Pix: "+config.pix]);
   ops.push(["rule"],["wrap",config.termos||TERMOS_PADRAO],["sign","Assinatura do cliente"],["blank"],["center","Acompanhe pelo WhatsApp "+(config.fone||"")]);
   vib(10);await imprimirOps(ops)}
 async function etiquetaAparelho(id){const o=allOS.find(x=>x.id===id);if(!o)return;
@@ -1567,11 +1648,13 @@ async function etiquetaAparelho(id){const o=allOS.find(x=>x.id===id);if(!o)retur
 let avisosAbertos=false;
 function tsStatus(o){const h=(o.hist||[]).filter(x=>x.s===o.status);return h.length?h[h.length-1].ts:o.criadoTs}
 function calcAvisos(){const out=[],D=86400000,dr=+config.diasRetirada||7;
-  allOS.forEach(o=>{const dias=Math.floor((Date.now()-tsStatus(o))/D);
+  allOS.forEach(o=>{const dias=Math.floor((Date.now()-tsStatus(o))/D);const pz=prazoInfo(o);
+    if(pz&&pz.atrasada)out.push({o,p:0,cor:"danger",txt:`Atrasada há ${-pz.dias} dia(s) (prazo ${fmtISO(o.prazo)})`,bt:"Avisar cliente",ac:`sendWhats('${o.id}')`});
+    else if(pz&&pz.hoje)out.push({o,p:2,cor:"info",txt:`Entrega prometida para hoje`,bt:"Abrir",ac:`openDetail('${o.id}')`});
     if(o.status==="pronto"&&dias>=dr)out.push({o,p:1,cor:"danger",txt:`Pronto há ${dias} dias e não foi retirado`,bt:"Lembrar cliente",ac:`sendWhats('${o.id}','lembrete')`});
     else if(o.status==="orcamento"&&dias>=3)out.push({o,p:2,cor:"warn",txt:`Orçamento sem resposta há ${dias} dias`,bt:"Cobrar resposta",ac:`sendWhats('${o.id}','orcamento')`});
     else if((o.status==="aprovado"||o.status==="conserto")&&dias>=5)out.push({o,p:3,cor:"warn",txt:`Parada há ${dias} dias em "${statusObj(o.status).t}"`,bt:"Abrir",ac:`openDetail('${o.id}')`});
-    if(o.status==="entregue"&&aReceberOS(o)>0)out.push({o,p:1,cor:"danger",txt:`Entregue com ${brl(aReceberOS(o))} a receber`,bt:"Cobrar",ac:`sendWhats('${o.id}','cobranca')`});
+    if(o.status==="entregue"&&aReceberOS(o)>0&&ehDono())out.push({o,p:1,cor:"danger",txt:`Entregue com ${brl(aReceberOS(o))} a receber`,bt:"Cobrar",ac:`sendWhats('${o.id}','cobranca')`});
     const w=warrantyInfo(o);if(w&&w.valid&&w.left<=7)out.push({o,p:4,cor:"info",txt:`Garantia vence em ${w.left} dia(s)`,bt:"Abrir",ac:`openDetail('${o.id}')`})});
   return out.sort((a,b)=>a.p-b.p)}
 function renderAvisos(){const el=$("avisos");if(!el)return;const av=calcAvisos();if(!av.length){el.innerHTML="";return}
@@ -1582,7 +1665,7 @@ function renderAvisos(){const el=$("avisos");if(!el)return;const av=calcAvisos()
 
 /* ---------- Relatório do mês ---------- */
 let relMes=new Date();relMes.setDate(1);
-function abrirRelatorio(){relMes=new Date();relMes.setDate(1);mostrarRelatorio()}
+function abrirRelatorio(){if(!soDono("ver o relatório"))return;relMes=new Date();relMes.setDate(1);mostrarRelatorio()}
 function mudarMesRel(d){relMes.setMonth(relMes.getMonth()+d);mostrarRelatorio()}
 function dadosRelatorio(ref){const ini=new Date(ref.getFullYear(),ref.getMonth(),1).getTime(),fim=new Date(ref.getFullYear(),ref.getMonth()+1,1).getTime();
   const noMes=t=>t>=ini&&t<fim;const entregues=allOS.filter(o=>o.entregaTs&&noMes(o.entregaTs)),abertas=allOS.filter(o=>noMes(o.criadoTs));
@@ -1620,6 +1703,137 @@ function mostrarRelatorio(){const nome="Relatorio-"+relMes.getFullYear()+"-"+Str
   abrirVisualizacao({titulo:"Relatório de "+relMes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),html:htmlRelatorio(relMes),arquivo:nome,mes:true,
     msg:`Relatório de ${relMes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})} da ${config.nome||"assistência"}.`})}
 
+/* =====================================================================
+   1.2: perfis (dono/funcionário), prazo de entrega, ordenar/filtrar,
+   preço sugerido, resumo do dia e peças acabando
+   ===================================================================== */
+/* ---------- Perfis ---------- */
+let perfil=sessionStorage.getItem("os_perfil")||"dono";
+const ehDono=()=>perfil!=="func";
+async function hashPin(pin){const t="conectcell:"+pin;
+  try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}
+  let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return "s"+h}
+function aplicarPerfil(){document.body.classList.toggle("func",!ehDono());
+  if(!ehDono()&&view==="caixa")setView("os");
+  const u=$("userBadge");if(u)u.textContent=ehDono()?"Dono":"Funcionário"}
+function mostrarTrava(){if(!config.pinDono){perfil="dono";aplicarPerfil();return false}
+  $("lockPin").value="";$("lockErr").textContent="";$("lockPinBox").style.display="none";$("lockChoice").style.display="";
+  $("lockName").textContent=config.nome||"";$("lockLogo").innerHTML=logo?`<img src="${logo}">`:MARK;
+  $("lockScreen").classList.add("on");return true}
+function travaDono(){$("lockChoice").style.display="none";$("lockPinBox").style.display="";setTimeout(()=>$("lockPin").focus(),50)}
+function travaVoltar(){$("lockPinBox").style.display="none";$("lockChoice").style.display=""}
+async function travaEntrarDono(){const h=await hashPin($("lockPin").value.trim());
+  if(h!==config.pinDono){$("lockErr").textContent="Senha incorreta";$("lockPin").select();vib(30);return}
+  entrarComo("dono")}
+function entrarComo(p){perfil=p;sessionStorage.setItem("os_perfil",p);$("lockScreen").classList.remove("on");aplicarPerfil();render();renderPecas();vib(12);
+  toast(p==="dono"?"Entrou como dono":"Entrou como funcionário");setTimeout(()=>mostrarResumoSeHoje(),350)}
+function trocarUsuario(){if(!config.pinDono){toast("Crie a senha do dono em Configurações › Acesso");return}sessionStorage.removeItem("os_perfil");mostrarTrava()}
+function soDono(acao){if(ehDono())return true;toast("Só o dono pode "+acao,true);return false}
+async function salvarPinDono(){const v=$("c_pin").value.trim();if(!v){toast("Digite a nova senha",true);return}
+  if(!/^\d{4,8}$/.test(v)){toast("Use de 4 a 8 números",true);return}
+  config.pinDono=await hashPin(v);localStorage.setItem("os_cfg",JSON.stringify(config));$("c_pin").value="";pintarAcesso();toast("Senha do dono salva ✓")}
+function removerPinDono(){if(!confirm("Remover a senha? O app abre direto como dono."))return;delete config.pinDono;localStorage.setItem("os_cfg",JSON.stringify(config));pintarAcesso();toast("Senha removida")}
+function pintarAcesso(){const el=$("acessoInfo");if(!el)return;
+  el.textContent=config.pinDono?"Senha do dono ativa. Ao abrir, o app pergunta quem está usando. O funcionário não vê caixa, lucro, custos, relatório nem configurações.":"Sem senha: o app abre direto como dono. Crie uma senha para o funcionário usar sem ver o financeiro.";
+  $("rmPinBtn").style.display=config.pinDono?"":"none"}
+
+/* ---------- Prazo de entrega ---------- */
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtISO=s=>{if(!s)return "";const [y,m,d]=s.split("-");return `${d}/${m}`};
+function prazoInfo(o){if(!o.prazo||o.status==="pronto"||o.status==="entregue")return null;
+  const [y,m,d]=o.prazo.split("-").map(Number),alvo=new Date(y,m-1,d).getTime(),h=new Date();h.setHours(0,0,0,0);
+  const dias=Math.round((alvo-h.getTime())/86400000);return {dias,atrasada:dias<0,hoje:dias===0}}
+function pillPrazo(o){const p=prazoInfo(o);if(!p)return "";
+  if(p.atrasada)return ` <span class="warn-pill">atrasada ${-p.dias}d</span>`;
+  if(p.hoje)return ` <span class="due-pill hoje">entrega hoje</span>`;
+  return ` <span class="due-pill">entrega ${p.dias===1?"amanhã":fmtISO(o.prazo)}</span>`}
+
+/* ---------- Ordenar ---------- */
+function ordenarLista(list){const m=($("osOrdem")&&$("osOrdem").value)||"recentes",L=[...list];
+  const pz=o=>o.prazo&&o.status!=="entregue"&&o.status!=="pronto"?o.prazo:"9999";
+  if(m==="antigas")L.sort((a,b)=>a.criadoTs-b.criadoTs);
+  else if(m==="prazo")L.sort((a,b)=>pz(a).localeCompare(pz(b))||b.criadoTs-a.criadoTs);
+  else if(m==="valor")L.sort((a,b)=>(+b.valor||0)-(+a.valor||0));
+  else if(m==="cliente")L.sort((a,b)=>String(a.cliente||"").localeCompare(String(b.cliente||""),"pt"));
+  else L.sort((a,b)=>b.criadoTs-a.criadoTs);
+  return L}
+
+/* ---------- Preço sugerido ---------- */
+const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+const mediana=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+function sugerirPreco(){const box=$("sugPreco");if(!box)return;const serv=$("f_servico").value,mod=norm($("f_modelo").value);
+  if(!serv&&!mod){box.innerHTML="";return}
+  const hist=allOS.filter(o=>o.id!==editId&&(+o.valor||0)>0);let base=[],txt="";
+  if(serv&&mod){base=hist.filter(o=>o.servico===serv&&norm(o.modelo)===mod);txt=`${base.length} ${base.length>1?"ordens":"ordem"} de ${serv.toLowerCase()} no ${$("f_modelo").value.trim()}`}
+  if(!base.length&&serv){base=hist.filter(o=>o.servico===serv);txt=`${base.length} ${base.length>1?"ordens":"ordem"} de ${serv.toLowerCase()}`}
+  const tb=tabela().find(t=>(!serv||norm(t.servico)===norm(serv))&&mod&&norm(t.modelo)===mod);
+  let v=0,fonte="";if(tb){v=+tb.valor||0;fonte="tabela de preços"}else if(base.length){v=Math.round(mediana(base.map(o=>+o.valor))/5)*5;fonte=txt}
+  if(!v){box.innerHTML="";return}
+  const atual=parseFloat($("f_valor").value)||0;
+  box.innerHTML=`<div class="sug">${ic("bolt")}<span>Preço sugerido: <b>${brl(v)}</b><small>pela ${fonte.startsWith("tabela")?fonte:"média de "+fonte}</small></span>${atual===v?"":`<button type="button" onclick="$('f_valor').value=${v};renderPecasOS();sugerirPreco()">Usar</button>`}</div>`}
+
+/* ---------- Peças acabando + lista de compras ---------- */
+const pecasBaixas=()=>pecas.filter(p=>(+p.qtd||0)<=(+p.min||0));
+const qtdComprar=p=>Math.max(1,(+p.min||1)*2-(+p.qtd||0));
+function abrirListaCompras(){const L=pecasBaixas();if(!L.length){toast("Nenhuma peça abaixo do mínimo ✓");return}
+  const tot=L.reduce((a,p)=>a+qtdComprar(p)*(+p.custo||0),0),hoje=new Date().toLocaleDateString("pt-BR");
+  const html=`<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{color:#111b2a;width:794px}.hd{padding:34px 44px 14px}.nm{font-size:20px;font-weight:800}.ct{font-size:11px;color:#6e7d8c;margin-top:3px}
+  .band{background:linear-gradient(135deg,#2f80ff,#13d1e6);color:#fff;padding:10px 44px;display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+  .body{padding:22px 44px}table{width:100%;border-collapse:collapse}th{background:#f2f6fa;color:#6e7d8c;font-size:9px;text-align:left;padding:8px 10px;letter-spacing:.5px}
+  td{padding:10px;font-size:12.5px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.tot{text-align:right;font-weight:800;font-size:15px;margin-top:14px}</style>
+  <div class="hd"><div class="nm">${escH(config.nome||"")}</div><div class="ct">${escH([config.contato,config.fone].filter(Boolean).join(" · "))}</div></div>
+  <div class="band"><span>LISTA DE COMPRAS — PEÇAS</span><span>${hoje}</span></div>
+  <div class="body"><table><thead><tr><th>PEÇA</th><th class="r">TEM</th><th class="r">MÍNIMO</th><th class="r">COMPRAR</th>${ehDono()?'<th class="r">CUSTO EST.</th>':""}</tr></thead><tbody>
+  ${L.map(p=>`<tr><td>${escH(p.nome)}</td><td class="r">${+p.qtd||0}</td><td class="r">${+p.min||0}</td><td class="r"><b>${qtdComprar(p)}</b></td>${ehDono()?`<td class="r">${brl(qtdComprar(p)*(+p.custo||0))}</td>`:""}</tr>`).join("")}
+  </tbody></table>${ehDono()&&tot?`<div class="tot">Total estimado: ${brl(tot)}</div>`:""}</div>`;
+  const msg="Olá! Gostaria de cotar estas peças:\n\n"+L.map(p=>`• ${qtdComprar(p)}x ${p.nome}`).join("\n")+"\n\nObrigado!";
+  abrirVisualizacao({titulo:"Lista de compras — "+L.length+" peça(s)",html,arquivo:"Lista-de-compras.pdf",fone:"",msg})}
+function bannerEstoque(){const L=pecasBaixas();return L.length?`<div class="low-banner">${ic("warn")}<div><b>${L.length} peça${L.length>1?"s":""} acabando</b><span>${L.slice(0,3).map(p=>escH(p.nome)).join(", ")}${L.length>3?"…":""}</span></div><button onclick="abrirListaCompras()">Lista de compras</button></div>`:""}
+
+/* ---------- Resumo do dia ---------- */
+function abrirResumo(){const h=new Date().getHours(),saud=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+  const ab=allOS.filter(o=>o.status!=="entregue");
+  const hoje=ab.filter(o=>{const p=prazoInfo(o);return p&&p.hoje}),atras=ab.filter(o=>{const p=prazoInfo(o);return p&&p.atrasada});
+  const prontos=allOS.filter(o=>o.status==="pronto"),orc=allOS.filter(o=>o.status==="orcamento");
+  const aRec=allOS.filter(o=>o.status==="entregue").reduce((a,o)=>a+aReceberOS(o),0);
+  const n=new Date(),ini=new Date(n.getFullYear(),n.getMonth(),1).getTime(),ontemI=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1).getTime(),hojeI=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  const fatMes=allOS.filter(o=>o.entregaTs>=ini).reduce((a,o)=>a+(+o.valor||0),0);
+  const recHoje=movs.filter(m=>m.tipo==="in"&&m.ts>=hojeI).reduce((a,m)=>a+(+m.valor||0),0),recOntem=movs.filter(m=>m.tipo==="in"&&m.ts>=ontemI&&m.ts<hojeI).reduce((a,m)=>a+(+m.valor||0),0);
+  const card=(n,t,cor,cls="")=>`<div class="rs-c ${cls}"><b style="color:${cor}">${n}</b><span>${t}</span></div>`;
+  const av=calcAvisos().slice(0,5),baixas=pecasBaixas();
+  const filaTec=allOS.filter(o=>o.resp==="tecnico"&&o.status!=="entregue"&&o.status!=="pronto").sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999"));
+  $("resumoBody").innerHTML=`<div class="rs-hi">${saud}!<span>${n.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</span></div>
+    <div class="rs-grid">${card(hoje.length,"Entregar hoje","var(--b2)")}${card(atras.length,"Atrasadas",atras.length?"var(--danger)":"var(--ok)")}
+      ${card(prontos.length,"Prontos p/ retirar","var(--ok)")}${card(orc.length,"Orçamentos abertos","var(--warn)")}
+      ${card(brl(recHoje),"Recebido hoje","var(--ok)","so-dono")}${card(brl(recOntem),"Recebido ontem","var(--txt)","so-dono")}
+      ${card(brl(fatMes),"Faturamento do mês","var(--b2)","so-dono")}${card(brl(aRec),"A receber","var(--danger)","so-dono")}</div>
+    ${ehDono()&&filaTec.length?`<h4>Na fila do técnico (${filaTec.length})</h4>${filaTec.slice(0,6).map(o=>`<div class="rs-it" onclick="fecharResumo();openDetail('${o.id}')"><b>#${num3(o)} ${escH(o.cliente||"")}</b><span>${escH(devOS(o))}${o.servico?" · "+escH(o.servico):""}${o.prazo?" · prazo "+fmtISO(o.prazo):""}</span></div>`).join("")}`:""}
+    ${hoje.length?`<h4>Para entregar hoje</h4>${hoje.map(o=>`<div class="rs-it" onclick="fecharResumo();openDetail('${o.id}')"><b>#${num3(o)} ${escH(o.cliente||"")}</b><span>${escH(devOS(o))}${o.servico?" · "+escH(o.servico):""}</span></div>`).join("")}`:""}
+    ${av.length?`<h4>Precisa de atenção</h4>${av.map(a=>`<div class="rs-it" onclick="fecharResumo();openDetail('${a.o.id}')"><b>#${num3(a.o)} ${escH(a.o.cliente||"")}</b><span>${escH(a.txt)}</span></div>`).join("")}`:""}
+    ${baixas.length?`<div class="rs-low" onclick="fecharResumo();abrirListaCompras()">${ic("warn")} ${baixas.length} peça(s) acabando no estoque · ver lista de compras</div>`:""}
+    ${!hoje.length&&!av.length&&!baixas.length?`<div class="rs-ok">${ic("checkc")} Tudo em dia. Bom trabalho!</div>`:""}`;
+  $("resumoOverlay").classList.add("open")}
+function fecharResumo(){$("resumoOverlay").classList.remove("open")}
+function mostrarResumoSeHoje(){const k=hojeISO()+"|"+perfil;if(localStorage.getItem("os_resumo_visto")===k)return;
+  localStorage.setItem("os_resumo_visto",k);if(allOS.length||pecas.length)abrirResumo()}
+
+/* ---------- Quem faz: funcionário ou técnico (dono) ---------- */
+let formResp="";
+function pintarResp(){$("respSeg").innerHTML=[["func","Eu faço",ic("wrench")],["tecnico","Para o técnico",ic("bolt")]].map(([k,t,i])=>`<div class="status-opt ${formResp===k?'sel':''}" onclick="formResp='${k}';pintarResp()">${i}${t}</div>`).join("");
+  $("respHint").textContent=formResp==="tecnico"?(ehDono()?"Fica na fila do técnico.":"Ao salvar, o técnico é avisado no WhatsApp."):formResp==="func"?"Você mesmo faz o serviço.":"Escolha quem vai fazer o serviço."}
+const respPill=o=>o.resp?`<span class="resp-pill ${o.resp}">${o.resp==="tecnico"?"Técnico":"Funcionário"}</span>`:"—";
+async function mudarResp(id,r){const o=allOS.find(x=>x.id===id);if(!o)return;const antes=o.resp;o.resp=r;
+  o.hist=o.hist||[];o.hist.push({s:o.status,ts:Date.now(),nota:r==="tecnico"?"Passada para o técnico":"Funcionário vai fazer"});if(r==="tecnico")o.encTs=Date.now();
+  await put("os",o);await load();openDetail(id);toast(r==="tecnico"?"Passada para o técnico ✓":"Com o funcionário ✓");
+  if(r==="tecnico"&&antes!=="tecnico"&&!ehDono())avisarTecnico(o)}
+function avisarTecnico(o){if(!o)return;const f=soDig(config.foneTecnico);
+  if(!f){toast("Cadastre o WhatsApp do técnico em Configurações › Acesso",true);return}
+  const num=f.length<=11?"55"+f:f;
+  const defeitos=Object.entries(o.checks||{}).filter(([_,v])=>v==="bad").map(([k])=>k);
+  const msg=`*Novo serviço para você* (Conect Cell)\n\nOS #${num3(o)} · ${o.cliente||""}\nAparelho: ${devOS(o)}${o.servico?`\nServiço: ${o.servico}`:""}\nDefeito: ${o.defeito||"-"}${defeitos.length?`\nCom defeito na entrada: ${defeitos.join(", ")}`:""}${o.prazo?`\nPrazo: ${fmtISO(o.prazo)}`:""}${o.senha?`\nSenha do aparelho: ${o.senha}`:""}`;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,"_blank");toast("Abrindo o WhatsApp para avisar o técnico…")}
+
 /* ---------- Atualização (botão nas Configurações) ---------- */
 let estadoAtu={status:"nenhuma"};
 function pintarAtualizacao(e){estadoAtu=e||estadoAtu;const pronta=estadoAtu.status==="pronta";
@@ -1639,6 +1853,8 @@ async function iniciarAtualizacao(){const d=window.desktop;if(!d||!d.appVersao)r
 (async()=>{const h=location.hash;if(h.startsWith("#t=")||h.startsWith("#r=")){$("app").style.display="none";renderTracking(h);return}
   applyPrefs();paintStatic();$("fab").innerHTML=ic("plus")+" Nova ordem";applyBrand();
   try{await openDB();await load()}catch(e){console.error(e);telaErroDados()}
+  $("lkIc1").innerHTML=ic("wallet");$("lkIc2").innerHTML=ic("wrench");
+  if(sessionStorage.getItem("os_perfil")){aplicarPerfil();mostrarResumoSeHoje()}else if(!mostrarTrava()){aplicarPerfil();mostrarResumoSeHoje()}
   iniciarAtualizacao();agendarBackup(8000)})();
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#t=")||location.hash.startsWith("#r="))location.reload()});
 </script>
